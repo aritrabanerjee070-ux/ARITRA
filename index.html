@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecOps · Client Onboarding Intelligence</title>
+<!-- Aptos is a Microsoft system font; we load the closest web-available equivalent (Aptos is not on Google Fonts). We embed a @font-face fallback chain and use Segoe UI / system stack that matches Aptos aesthetics on all platforms -->
+<style>
+/* ─── APTOS FONT STACK ─────────────────────────────── */
+/* Aptos ships with Windows 11 / Office 365. We reference it directly
+   and provide a tailored fallback chain for cross-platform rendering. */
+@font-face {
+  font-family: 'Aptos';
+  src: local('Aptos'), local('Aptos-Regular');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Aptos';
+  src: local('Aptos SemiBold'), local('Aptos-SemiBold');
+  font-weight: 600;
+}
+@font-face {
+  font-family: 'Aptos';
+  src: local('Aptos Bold'), local('Aptos-Bold');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'Aptos Display';
+  src: local('Aptos Display'), local('AptosDisplay-Regular');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Aptos Display';
+  src: local('Aptos Display Bold'), local('AptosDisplay-Bold');
+  font-weight: 700;
+}
+
+:root {
+  /* Aptos family with rich fallback chain */
+  --ff: 'Aptos', 'Aptos Display', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --ff-display: 'Aptos Display', 'Aptos', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --ff-mono: 'Cascadia Code', 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+
+  /* Brand palette — professional navy + steel blue */
+  --brand-navy:   #0a1628;
+  --brand-cobalt: #1a3a6e;
+  --brand-blue:   #2563eb;
+  --brand-sky:    #3b82f6;
+  --brand-light:  #60a5fa;
+
+  /* Dark surface scale */
+  --bg:       #060c18;
+  --surface:  #0c1422;
+  --surface2: #111d30;
+  --surface3: #172038;
+  --border:   #1e2d45;
+  --border2:  #253850;
+
+  /* Semantic colours */
+  --green:  #22c55e;
+  --red:    #ef4444;
+  --amber:  #f59e0b;
+  --gold:   #eab308;
+  --teal:   #14b8a6;
+  --violet: #8b5cf6;
+
+  /* Text */
+  --text:   #e4ecf8;
+  --text2:  #8fa7c8;
+  --muted:  #4a6080;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff);
+  font-size: 13px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle grid */
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(37,99,235,0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,99,235,0.022) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+/* ─── TOPBAR BRAND HEADER ─────────────────────────── */
+.brand-bar {
+  background: linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-cobalt) 100%);
+  border-bottom: 1px solid rgba(37,99,235,0.4);
+  padding: 0 28px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 300;
+}
+.brand-logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.brand-logo-mark {
+  width: 22px; height: 22px;
+  background: var(--brand-blue);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+  font-family: var(--ff-display);
+  box-shadow: 0 0 12px rgba(37,99,235,0.5);
+}
+.brand-name {
+  font-family: var(--ff-display);
+  font-size: 13px; font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+.brand-divider {
+  color: rgba(255,255,255,0.25);
+  margin: 0 2px;
+}
+.brand-product {
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+  font-weight: 400;
+}
+.brand-bar-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.brand-badge {
+  font-size: 10px;
+  font-family: var(--ff-mono);
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.5px;
+}
+.brand-badge b { color: rgba(255,255,255,0.7); font-weight: 600; }
+.brand-live {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 10px;
+  font-family: var(--ff-mono);
+  color: var(--green);
+}
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+
+/* ─── NAV ─────────────────────────────────────────── */
+nav {
+  position: sticky; top: 38px; z-index: 200;
+  height: 52px;
+  background: rgba(6,12,24,0.96);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 28px; gap: 0;
+}
+.nav-role-switcher {
+  display: flex; gap: 3px; margin-right: auto;
+}
+.role-btn {
+  padding: 5px 15px; border-radius: 5px;
+  font-size: 12px; font-family: var(--ff);
+  cursor: pointer; border: 1px solid transparent;
+  color: var(--muted); background: transparent;
+  transition: all 0.16s; font-weight: 500;
+}
+.role-btn:hover { color: var(--text2); border-color: var(--border2); background: var(--surface2); }
+.role-btn.active { background: rgba(37,99,235,0.12); border-color: var(--brand-sky); color: var(--brand-light); }
+
+.nav-right {
+  display: flex; align-items: center; gap: 12px;
+}
+.nav-chip {
+  font-size: 11px; font-family: var(--ff-mono);
+  color: var(--muted); background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: 3px 11px;
+}
+.nav-chip b { color: var(--brand-light); font-weight: 500; }
+.nav-user {
+  width: 29px; height: 29px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  cursor: pointer; color: #fff;
+}
+
+/* ─── LAYOUT ──────────────────────────────────────── */
+.app { position: relative; z-index: 1; }
+.view { display: none; padding: 24px 28px; }
+.view.active { display: block; animation: fadeIn 0.28s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ─── PAGE HEADER ─────────────────────────────────── */
+.page-hdr {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 22px;
+}
+.page-title {
+  font-family: var(--ff-display);
+  font-size: 24px; font-weight: 700;
+  letter-spacing: -0.5px; line-height: 1.15;
+  color: var(--text);
+}
+.page-sub {
+  display: block; font-size: 12px; font-weight: 400;
+  font-family: var(--ff); color: var(--muted); margin-top: 3px;
+}
+.hdr-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ─── BUTTONS ─────────────────────────────────────── */
+.btn {
+  padding: 6px 14px; border-radius: 5px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; border: none;
+  transition: all 0.15s; font-family: var(--ff);
+}
+.btn-ghost { background: var(--surface2); border: 1px solid var(--border2); color: var(--text2); }
+.btn-ghost:hover { border-color: var(--brand-sky); color: var(--brand-light); }
+.btn-primary { background: var(--brand-blue); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+.btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+
+/* ─── KPI ROW ─────────────────────────────────────── */
+.kpi-row { display: grid; gap: 12px; margin-bottom: 20px; }
+.kpi-row-5 { grid-template-columns: repeat(5,1fr); }
+.kpi-row-4 { grid-template-columns: repeat(4,1fr); }
+.kpi-row-3 { grid-template-columns: repeat(3,1fr); }
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 15px 17px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.18s, transform 0.18s;
+}
+.kpi:hover { transform: translateY(-2px); border-color: var(--border2); }
+.kpi::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: var(--kc, var(--brand-sky));
+  opacity: 0.7;
+}
+.kpi-label {
+  font-size: 10px; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.8px; font-family: var(--ff-mono); margin-bottom: 7px;
+}
+.kpi-val {
+  font-family: var(--ff-display); font-size: 28px; font-weight: 700;
+  line-height: 1; color: var(--kc, var(--brand-light));
+  margin-bottom: 4px; letter-spacing: -0.5px;
+}
+.kpi-sub { font-size: 11px; color: var(--muted); }
+.kpi-sub .up   { color: var(--green); }
+.kpi-sub .dn   { color: var(--red); }
+.kpi-sub .warn { color: var(--amber); }
+
+/* ─── PANEL ───────────────────────────────────────── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.panel-hdr {
+  padding: 12px 17px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+}
+.panel-title {
+  font-family: var(--ff-display);
+  font-size: 13px; font-weight: 700;
+}
+.panel-body { padding: 15px 17px; }
+
+/* ─── TABLE ───────────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; }
+thead tr { border-bottom: 1px solid var(--border); }
+th {
+  padding: 8px 15px; text-align: left;
+  font-size: 10px; font-family: var(--ff-mono);
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.8px; font-weight: 500;
+}
+tbody tr {
+  border-bottom: 1px solid rgba(30,45,69,0.55);
+  transition: background 0.12s; cursor: pointer;
+}
+tbody tr:hover { background: var(--surface2); }
+tbody tr.selected { background: rgba(37,99,235,0.06); }
+tbody tr:last-child { border-bottom: none; }
+td { padding: 10px 15px; font-size: 12px; vertical-align: middle; }
+
+/* ─── STATUS BADGES ───────────────────────────────── */
+.st {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 9px; font-family: var(--ff-mono);
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.st::before { content:''; width:4px; height:4px; border-radius:50%; background:currentColor; }
+.st-blocked  { background:rgba(239,68,68,.1);   color:var(--red);   border:1px solid rgba(239,68,68,.25); }
+.st-review   { background:rgba(245,158,11,.1);  color:var(--amber); border:1px solid rgba(245,158,11,.25); }
+.st-progress { background:rgba(59,130,246,.1);  color:var(--brand-light); border:1px solid rgba(96,165,250,.25); }
+.st-complete { background:rgba(34,197,94,.12);  color:var(--green); border:1px solid rgba(34,197,94,.3); }
+.st-live     { background:rgba(20,184,166,.12); color:var(--teal);  border:1px solid rgba(20,184,166,.3); }
+
+.risk { font-size: 9px; font-family: var(--ff-mono); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.risk-H { color: var(--red); }
+.risk-M { color: var(--amber); }
+.risk-L { color: var(--green); }
+
+/* ─── PROGRESS ────────────────────────────────────── */
+.prog-wrap { display:flex; align-items:center; gap:6px; }
+.prog-bar { width:72px; height:3px; background:var(--surface3); border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:2px; transition:width .5s ease; }
+.prog-pct { font-size:10px; font-family:var(--ff-mono); color:var(--muted); min-width:25px; }
+
+/* ─── FILTER TABS ─────────────────────────────────── */
+.ftabs { display:flex; gap:3px; }
+.ftab {
+  padding: 3px 10px; border-radius: 4px; font-size: 10px;
+  font-family: var(--ff-mono); cursor: pointer;
+  border: 1px solid transparent; color: var(--muted); background: transparent;
+  transition: all 0.13s;
+}
+.ftab:hover { background: var(--surface2); border-color: var(--border2); color: var(--text2); }
+.ftab.active { background: rgba(37,99,235,.1); border-color: var(--brand-sky); color: var(--brand-light); }
+
+/* ─── TIMELINE ────────────────────────────────────── */
+.tl { display:flex; flex-direction:column; }
+.tl-step { display:flex; gap:11px; padding-bottom:13px; position:relative; }
+.tl-step:not(:last-child) .tl-line {
+  position:absolute; left:9px; top:20px; bottom:0;
+  width:1px; background:var(--border2);
+}
+.tl-dot {
+  width:19px; height:19px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; flex-shrink:0; margin-top:1px; z-index:1;
+  font-family: var(--ff-mono);
+}
+.tl-dot.done    { background:rgba(34,197,94,.12);  color:var(--green);        border:1px solid var(--green);  }
+.tl-dot.active  { background:rgba(37,99,235,.15);  color:var(--brand-light);  border:1px solid var(--brand-sky); animation:pulse 2s infinite; }
+.tl-dot.blocked { background:rgba(239,68,68,.12);  color:var(--red);          border:1px solid var(--red); }
+.tl-dot.pending { background:var(--surface2);      color:var(--muted);        border:1px solid var(--border2); }
+.tl-info { flex:1; }
+.tl-name  { font-size:12px; font-weight:600; }
+.tl-date  { font-size:10px; color:var(--muted); font-family:var(--ff-mono); margin-top:1px; }
+.tl-badge { font-size:11px; color:var(--text2); margin-top:2px; }
+.tl-assign {
+  padding:3px 9px; border-radius:4px; font-size:10px;
+  font-family:var(--ff-mono); cursor:pointer;
+  border:1px solid var(--border2); background:var(--surface2);
+  color:var(--text2); transition:all .15s; white-space:nowrap;
+}
+.tl-assign:hover { border-color:var(--amber); color:var(--amber); }
+.tl-assign.assigned { border-color:var(--green); color:var(--green); background:rgba(34,197,94,.06); }
+
+/* ─── NBA CARD ────────────────────────────────────── */
+.nba-card {
+  background: linear-gradient(135deg, rgba(26,58,110,.3), rgba(37,99,235,.1));
+  border: 1px solid rgba(59,130,246,.25);
+  border-radius: 8px; padding: 15px;
+}
+.nba-header { display:flex; align-items:center; gap:8px; margin-bottom:11px; }
+.nba-icon {
+  width:25px; height:25px; border-radius:6px;
+  background: linear-gradient(135deg, var(--brand-cobalt), var(--brand-blue));
+  display:flex; align-items:center; justify-content:center; font-size:12px;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+}
+.nba-lbl {
+  font-size:10px; font-family:var(--ff-mono); color:var(--brand-light);
+  text-transform:uppercase; letter-spacing:.8px; font-weight:600;
+}
+.nba-action {
+  background:rgba(37,99,235,.07);
+  border:1px solid rgba(59,130,246,.18);
+  border-left:3px solid var(--brand-sky);
+  border-radius:6px; padding:10px 12px;
+  font-size:12px; line-height:1.55; margin-bottom:9px;
+}
+.nba-action strong { color:var(--brand-light); }
+
+/* ─── BLOCKERS ────────────────────────────────────── */
+.blocker-list { display:flex; flex-direction:column; gap:5px; }
+.blocker {
+  display:flex; align-items:flex-start; gap:7px;
+  padding:7px 9px; border-radius:5px;
+  background:rgba(239,68,68,.05); border:1px solid rgba(239,68,68,.14);
+  font-size:11px; line-height:1.4;
+}
+.b-dot { width:5px; height:5px; border-radius:50%; background:var(--red); flex-shrink:0; margin-top:3px; }
+
+/* ─── CASE NOTES ──────────────────────────────────── */
+.notes-feed { display:flex; flex-direction:column; gap:9px; }
+.note {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:7px; padding:12px 14px;
+}
+.note-header { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.note-avatar {
+  width:25px; height:25px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-weight:700; flex-shrink:0; color:#fff;
+  font-family: var(--ff-display);
+}
+.note-meta { flex:1; }
+.note-author { font-size:12px; font-weight:600; }
+.note-who { font-size:10px; color:var(--muted); font-family:var(--ff-mono); }
+.note-time { font-size:10px; color:var(--muted); font-family:var(--ff-mono); white-space:nowrap; }
+.note-body { font-size:12px; line-height:1.55; color:var(--text2); }
+.note-tags { display:flex; gap:4px; margin-top:7px; flex-wrap:wrap; }
+.tag {
+  display:inline-block; padding:2px 7px; border-radius:3px;
+  font-size:9px; font-family:var(--ff-mono);
+  background:var(--surface3); border:1px solid var(--border2);
+  color:var(--text2);
+}
+.note-add {
+  background:var(--surface3); border:1px dashed var(--border2);
+  border-radius:7px; padding:12px 14px;
+}
+.note-add textarea {
+  width:100%; background:transparent; border:none; outline:none;
+  color:var(--text); font-family:var(--ff); font-size:12px;
+  resize:none; line-height:1.5;
+}
+.note-add textarea::placeholder { color:var(--muted); }
+.note-add-footer { display:flex; justify-content:flex-end; gap:7px; margin-top:8px; }
+
+/* ─── ALERTS ──────────────────────────────────────── */
+.alert-item {
+  display:flex; gap:10px; padding:10px 15px;
+  border-bottom:1px solid rgba(30,45,69,.5);
+  font-size:12px; cursor:pointer; transition:background .12s;
+}
+.alert-item:hover { background:var(--surface2); }
+.alert-item:last-child { border-bottom:none; }
+.al-icon { font-size:13px; width:17px; text-align:center; flex-shrink:0; margin-top:1px; }
+.al-title { font-weight:500; margin-bottom:2px; }
+.al-meta { font-size:10px; color:var(--muted); font-family:var(--ff-mono); }
+.al-meta .crit { color:var(--red); }
+.al-meta .hi { color:var(--amber); }
+
+/* ─── WORKLOAD ────────────────────────────────────── */
+.wl-item { display:flex; align-items:center; gap:8px; padding:7px 15px; }
+.wl-av {
+  width:26px; height:26px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-weight:700; flex-shrink:0; color:#fff;
+}
+.wl-name { flex:1; font-size:12px; }
+.wl-bar-w { width:72px; height:3px; background:var(--surface2); border-radius:2px; }
+.wl-bar { height:100%; border-radius:2px; }
+.wl-cnt { font-family:var(--ff-mono); font-size:11px; min-width:23px; text-align:right; }
+
+/* ─── SLA ─────────────────────────────────────────── */
+.sla-item {
+  display:flex; align-items:center; gap:9px; padding:8px 15px;
+  border-bottom:1px solid rgba(30,45,69,.5); font-size:12px;
+}
+.sla-item:last-child { border-bottom:none; }
+.sla-name { flex:1; }
+.sla-pill { font-size:10px; font-family:var(--ff-mono); padding:2px 7px; border-radius:3px; white-space:nowrap; }
+.sla-over { background:rgba(239,68,68,.1); color:var(--red); }
+.sla-warn { background:rgba(245,158,11,.1); color:var(--amber); }
+.sla-ok   { background:rgba(34,197,94,.08); color:var(--green); }
+.sla-bar-w { width:52px; height:3px; background:var(--surface2); border-radius:2px; }
+.sla-bar { height:100%; border-radius:2px; }
+
+/* ─── WORK ITEMS (ANALYST) ────────────────────────── */
+.workitem {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; padding:14px 15px; cursor:pointer;
+  transition:border-color .15s, transform .15s;
+  border-left: 3px solid transparent;
+}
+.workitem:hover { transform:translateY(-1px); border-color:var(--border2); }
+.workitem.urgent { border-left-color:var(--red); }
+.workitem.warn   { border-left-color:var(--amber); }
+.workitem.ok     { border-left-color:var(--green); }
+.wi-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:6px; }
+.wi-client { font-size:13px; font-weight:700; }
+.wi-stage  { font-size:10px; font-family:var(--ff-mono); color:var(--muted); margin-top:2px; }
+.wi-nba    { font-size:12px; color:var(--text2); line-height:1.5; margin-bottom:7px; }
+.wi-nba strong { color:var(--brand-light); }
+.wi-footer { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+
+/* ─── MODAL ───────────────────────────────────────── */
+.overlay {
+  display:none; position:fixed; inset:0; z-index:500;
+  background:rgba(0,0,0,.72); backdrop-filter:blur(5px);
+  align-items:center; justify-content:center;
+}
+.overlay.open { display:flex; animation:fadeIn .18s ease; }
+.modal {
+  background:var(--surface); border:1px solid var(--border2);
+  border-radius:10px; padding:22px; min-width:380px; max-width:460px; width:90%;
+  box-shadow: 0 24px 60px rgba(0,0,0,.5);
+}
+.modal-title {
+  font-family:var(--ff-display); font-size:15px; font-weight:700;
+  margin-bottom:14px;
+}
+.modal label {
+  font-size:10px; font-family:var(--ff-mono); color:var(--muted);
+  text-transform:uppercase; letter-spacing:.6px;
+  display:block; margin-bottom:4px;
+}
+.modal select, .modal input {
+  width:100%; background:var(--surface2); border:1px solid var(--border2);
+  border-radius:5px; padding:8px 11px; color:var(--text);
+  font-family:var(--ff); font-size:13px; outline:none;
+  transition:border-color .15s; margin-bottom:12px;
+}
+.modal select:focus, .modal input:focus { border-color:var(--brand-sky); }
+
+/* ─── TASK LIST IN STAGE ──────────────────────────── */
+.task-list { display:flex; flex-direction:column; gap:4px; padding:8px 0 4px 0; }
+.task-row {
+  display:flex; align-items:flex-start; gap:8px;
+  padding:7px 10px; border-radius:5px;
+  background:var(--surface3); border:1px solid var(--border);
+  font-size:11px; transition:border-color .13s;
+}
+.task-row:hover { border-color:var(--border2); }
+.task-row.task-done { opacity:.65; }
+.task-check {
+  width:15px; height:15px; border-radius:3px; flex-shrink:0; margin-top:1px;
+  border:1px solid var(--border2); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; font-size:9px;
+  transition:all .13s; background:var(--surface2);
+}
+.task-check.checked { background:var(--green); border-color:var(--green); color:#fff; }
+.task-info { flex:1; min-width:0; }
+.task-name { font-size:11px; line-height:1.45; font-weight:500; }
+.task-name.done-text { text-decoration:line-through; color:var(--muted); }
+.task-meta { display:flex; gap:8px; margin-top:3px; flex-wrap:wrap; }
+.task-owner { font-size:9px; font-family:var(--ff-mono); color:var(--brand-light); }
+.task-exit  { font-size:9px; font-family:var(--ff-mono); color:var(--muted); }
+
+/* ─── PHASE PROGRESS BAR IN PANEL ────────────────── */
+.phase-prog-row {
+  display:flex; align-items:center; gap:8px; padding:5px 0;
+  font-size:11px; border-bottom:1px solid rgba(30,45,69,.4);
+}
+.phase-prog-row:last-child { border-bottom:none; }
+.phase-prog-name { flex:1; }
+.phase-prog-bar-w { width:80px; height:3px; background:var(--surface2); border-radius:2px; }
+.phase-prog-bar   { height:100%; border-radius:2px; }
+.phase-prog-pct   { font-size:10px; font-family:var(--ff-mono); color:var(--muted); min-width:28px; text-align:right; }
+.phase-prog-cnt   { font-size:10px; font-family:var(--ff-mono); color:var(--muted); min-width:38px; text-align:right; }
+
+/* Additional doc styles from v3 that need including */
+.doc-panel {
+  margin-top:8px; background:var(--surface2); border:1px solid var(--border2); border-radius:7px; overflow:hidden;
+}
+.doc-panel-hdr {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:7px 12px; background:var(--surface3); border-bottom:1px solid var(--border);
+  font-size:11px; font-weight:600; cursor:pointer; user-select:none;
+}
+.doc-panel-hdr:hover { background:rgba(37,99,235,0.06); }
+.doc-panel-toggle { font-size:10px; color:var(--muted); font-family:var(--ff-mono); }
+.doc-completion { font-size:10px; font-family:var(--ff-mono); padding:1px 7px; border-radius:3px; }
+.dc-full { background:rgba(34,197,94,.1); color:var(--green); border:1px solid rgba(34,197,94,.25); }
+.dc-part { background:rgba(245,158,11,.1); color:var(--amber); border:1px solid rgba(245,158,11,.25); }
+.dc-none { background:rgba(239,68,68,.1); color:var(--red); border:1px solid rgba(239,68,68,.25); }
+.doc-list { padding:4px 0; }
+.doc-row {
+  display:flex; align-items:center; gap:9px; padding:6px 12px;
+  border-bottom:1px solid rgba(30,45,69,.4); transition:background .12s;
+}
+.doc-row:last-child { border-bottom:none; }
+.doc-row:hover { background:rgba(37,99,235,.04); }
+.doc-icon { font-size:13px; width:18px; text-align:center; flex-shrink:0; }
+.doc-info { flex:1; min-width:0; }
+.doc-name { font-size:11px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.doc-meta { font-size:10px; color:var(--muted); font-family:var(--ff-mono); margin-top:1px; }
+.doc-meta .uploaded-by { color:var(--teal); }
+.doc-status { font-size:9px; font-family:var(--ff-mono); font-weight:600; text-transform:uppercase; letter-spacing:.4px; padding:2px 7px; border-radius:3px; white-space:nowrap; flex-shrink:0; }
+.ds-received { background:rgba(34,197,94,.1); color:var(--green); border:1px solid rgba(34,197,94,.25); }
+.ds-missing  { background:rgba(239,68,68,.1); color:var(--red); border:1px solid rgba(239,68,68,.25); }
+.ds-expired  { background:rgba(245,158,11,.1); color:var(--amber); border:1px solid rgba(245,158,11,.25); }
+.ds-review   { background:rgba(59,130,246,.1); color:var(--brand-light); border:1px solid rgba(59,130,246,.25); }
+.doc-actions { display:flex; gap:5px; flex-shrink:0; }
+.btn-upload  { padding:3px 9px; border-radius:4px; font-size:10px; font-family:var(--ff-mono); cursor:pointer; background:rgba(37,99,235,.12); border:1px solid rgba(59,130,246,.3); color:var(--brand-light); transition:all .15s; white-space:nowrap; }
+.btn-upload:hover { background:rgba(37,99,235,.22); border-color:var(--brand-sky); }
+.btn-view-doc { padding:3px 9px; border-radius:4px; font-size:10px; font-family:var(--ff-mono); cursor:pointer; background:rgba(34,197,94,.08); border:1px solid rgba(34,197,94,.2); color:var(--green); transition:all .15s; }
+.btn-view-doc:hover { background:rgba(34,197,94,.15); }
+.btn-replace { padding:3px 9px; border-radius:4px; font-size:10px; font-family:var(--ff-mono); cursor:pointer; background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.2); color:var(--amber); transition:all .15s; }
+.stage-gate { display:flex; align-items:center; gap:8px; padding:7px 12px; border-radius:6px; margin:6px 12px 8px; font-size:11px; }
+.sg-blocked { background:rgba(239,68,68,.08); border:1px solid rgba(239,68,68,.2); color:var(--red); }
+.sg-ready   { background:rgba(34,197,94,.08); border:1px solid rgba(34,197,94,.2); color:var(--green); }
+.sg-partial { background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.2); color:var(--amber); }
+.tl-doc-badge { display:inline-flex; align-items:center; gap:4px; font-size:9px; font-family:var(--ff-mono); padding:1px 6px; border-radius:3px; margin-top:3px; cursor:pointer; }
+.tdb-ok   { background:rgba(34,197,94,.1);  color:var(--green); border:1px solid rgba(34,197,94,.2); }
+.tdb-warn { background:rgba(245,158,11,.1); color:var(--amber); border:1px solid rgba(245,158,11,.2); }
+.tdb-err  { background:rgba(239,68,68,.1);  color:var(--red);   border:1px solid rgba(239,68,68,.2); }
+.modal-close-x { width:26px; height:26px; border-radius:50%; background:var(--surface3); border:1px solid var(--border2); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text2); transition:all .14s; }
+.modal-close-x:hover { background:var(--border2); color:var(--text); }
+.file-modal { background:var(--surface); border:1px solid var(--border2); border-radius:10px; width:90%; max-width:680px; max-height:90vh; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 28px 70px rgba(0,0,0,.6); }
+.file-modal-hdr { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border); background:var(--surface2); flex-shrink:0; }
+.file-modal-title { font-family:var(--ff-display); font-size:14px; font-weight:700; }
+.file-modal-body { flex:1; overflow-y:auto; padding:20px; }
+.file-preview { background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:20px; font-family:var(--ff-mono); font-size:11px; color:var(--text2); line-height:1.7; }
+.file-preview-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+.file-preview-icon { font-size:26px; }
+.file-preview-name { font-family:var(--ff-display); font-size:14px; font-weight:700; color:var(--text); }
+.file-preview-meta { font-size:10px; color:var(--muted); margin-top:2px; }
+.file-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
+.file-info-item { background:var(--surface3); border:1px solid var(--border); border-radius:5px; padding:8px 11px; }
+.file-info-label { font-size:9px; font-family:var(--ff-mono); color:var(--muted); text-transform:uppercase; letter-spacing:.7px; margin-bottom:3px; }
+.file-info-val { font-size:12px; font-weight:500; }
+.upload-zone { border:2px dashed var(--border2); border-radius:8px; padding:26px 20px; text-align:center; cursor:pointer; transition:all .18s; background:var(--surface2); }
+.upload-zone:hover, .upload-zone.drag-over { border-color:var(--brand-sky); background:rgba(37,99,235,.05); }
+.upload-zone-icon { font-size:26px; margin-bottom:7px; }
+.upload-zone-label { font-size:13px; font-weight:600; margin-bottom:3px; }
+.upload-zone-sub { font-size:11px; color:var(--muted); }
+.upload-progress { margin-top:11px; display:none; }
+.upload-bar-track { width:100%; height:4px; background:var(--surface3); border-radius:2px; overflow:hidden; margin-bottom:5px; }
+.upload-bar-fill { height:100%; background:var(--brand-blue); border-radius:2px; transition:width .15s; }
+.upload-status { font-size:11px; font-family:var(--ff-mono); color:var(--text2); text-align:center; }
+</style>
+</head>
+<body>
+<!-- BRAND BAR -->
+<div class="brand-bar">
+  <div class="brand-logo">
+    <div class="brand-logo-mark">S</div>
+    <div class="brand-name">SecureOps</div>
+    <span class="brand-divider">|</span>
+    <span class="brand-product">Global Custody · Client Onboarding Intelligence</span>
+  </div>
+  <div class="brand-bar-right">
+    <div class="brand-live"><div class="live-dot"></div>LIVE</div>
+    <div class="brand-badge">Securities Services &nbsp;·&nbsp; Global Custody &amp; Fund Administration</div>
+    <div class="brand-badge">Q1 2025 &nbsp;·&nbsp; <b id="todayDate"></b></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-role-switcher">
+    <button class="role-btn active" onclick="setRole('exec',this)">👔 &nbsp;Onboarding Executive</button>
+    <button class="role-btn" onclick="setRole('pm',this)">📋 &nbsp;Onboarding PM</button>
+    <button class="role-btn" onclick="setRole('analyst',this)">🔍 &nbsp;Onboarding Analyst</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-chip">Logged in as: <b id="currentUserLabel">S. Mitchell (Executive)</b></div>
+    <div class="nav-chip">Last sync: <b>2 min ago</b></div>
+    <div class="nav-user" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">SM</div>
+  </div>
+</nav>
+
+<div class="app">
+
+<!-- ══════════════════════ EXECUTIVE VIEW ══════════════════════ -->
+<div id="view-exec" class="view active">
+  <div id="exec-list">
+    <div class="page-hdr">
+      <div>
+        <div class="page-title">Executive Overview
+          <span class="page-sub">All active onboarding engagements · Global Custody &amp; Fund Administration</span>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <div class="ftabs" id="execMonthTabs">
+          <button class="ftab active" onclick="execMonthFilter('all',this)">All</button>
+          <button class="ftab" onclick="execMonthFilter('nov',this)">Nov</button>
+          <button class="ftab" onclick="execMonthFilter('dec',this)">Dec</button>
+          <button class="ftab" onclick="execMonthFilter('jan',this)">Jan</button>
+          <button class="ftab" onclick="execMonthFilter('feb',this)">Feb</button>
+        </div>
+        <button class="btn btn-ghost btn-sm">↓ Export</button>
+      </div>
+    </div>
+    <div class="kpi-row kpi-row-5">
+      <div class="kpi" style="--kc:var(--violet)"><div class="kpi-label">Total Engagements</div><div class="kpi-val">6</div><div class="kpi-sub">Active + Completed</div></div>
+      <div class="kpi" style="--kc:var(--green)"><div class="kpi-label">Live / Completed</div><div class="kpi-val">2</div><div class="kpi-sub"><span class="up">↑ 1</span> vs prior quarter</div></div>
+      <div class="kpi" style="--kc:var(--brand-light)"><div class="kpi-label">In Progress</div><div class="kpi-val">3</div><div class="kpi-sub">Across 10 phases</div></div>
+      <div class="kpi" style="--kc:var(--red)"><div class="kpi-label">Blocked</div><div class="kpi-val">1</div><div class="kpi-sub"><span class="dn">Needs escalation</span></div></div>
+      <div class="kpi" style="--kc:var(--gold)"><div class="kpi-label">Docs Outstanding</div><div class="kpi-val" id="exec-docs-kpi">—</div><div class="kpi-sub">Across active cases</div></div>
+    </div>
+    <div class="grid-main mt-15">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Client Onboarding Pipeline</div>
+          <div class="flex gap-8 items-center">
+            <div class="ftabs" id="execStatusTabs">
+              <button class="ftab active" onclick="execTabFilter('all',this)">All</button>
+              <button class="ftab" onclick="execTabFilter('active',this)">Active</button>
+              <button class="ftab" onclick="execTabFilter('blocked',this)">Blocked</button>
+              <button class="ftab" onclick="execTabFilter('complete',this)">Completed</button>
+            </div>
+            <div class="searchbar"><span style="color:var(--muted);font-size:11px">⌕</span><input type="text" placeholder="Search client…" oninput="execSearch(this.value)"></div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Client</th><th>Status</th><th>Current Phase</th><th>Tasks Done</th><th>Docs</th><th>Progress</th><th>Risk</th><th>Days</th><th>PM</th></tr></thead>
+          <tbody id="execTableBody"></tbody>
+        </table>
+      </div>
+      <div class="flex-col">
+        <div class="panel">
+          <div class="panel-hdr"><div class="panel-title">🔔 Escalations</div><span style="font-size:10px;font-family:var(--ff-mono);color:var(--red)">4 open</span></div>
+          <div>
+            <div class="alert-item"><div class="al-icon">📄</div><div><div class="al-title">KYC docs expired — Meridian Capital</div><div class="al-meta"><span class="crit">CRITICAL</span> · Blocks phase 2 · 2h ago</div></div></div>
+            <div class="alert-item"><div class="al-icon">⚖️</div><div><div class="al-title">Legal contract stalled — VeritasFX</div><div class="al-meta"><span class="hi">HIGH</span> · Phase 3 day 18 · 5h ago</div></div></div>
+            <div class="alert-item"><div class="al-icon">⏰</div><div><div class="al-title">SLA approaching — Atlas Asset Mgmt</div><div class="al-meta"><span class="hi">WARNING</span> · Phase 6 due Feb 18</div></div></div>
+            <div class="alert-item"><div class="al-icon">🔗</div><div><div class="al-title">SSI setup failed — Crestline Partners</div><div class="al-meta">MEDIUM · Phase 6 account setup</div></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-hdr"><div class="panel-title">👥 PM Workload</div></div>
+          <div style="padding:6px 0">
+            <div class="wl-item"><div class="wl-av" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">SB</div><div class="wl-name">Shubhodeep</div><div class="wl-bar-w"><div class="wl-bar" style="width:88%;background:var(--red)"></div></div><div class="wl-cnt" style="color:var(--red)">3</div></div>
+            <div class="wl-item"><div class="wl-av" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">AB</div><div class="wl-name">Abhinav</div><div class="wl-bar-w"><div class="wl-bar" style="width:60%;background:var(--amber)"></div></div><div class="wl-cnt" style="color:var(--amber)">2</div></div>
+            <div class="wl-item"><div class="wl-av" style="background:linear-gradient(135deg,#10b981,#059669)">MH</div><div class="wl-name">Mahendi</div><div class="wl-bar-w"><div class="wl-bar" style="width:35%;background:var(--brand-light)"></div></div><div class="wl-cnt">1</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- EXEC DRILL -->
+  <div id="exec-drill" style="display:none">
+    <button class="back-btn" onclick="execBack()">← Back to Executive Overview</button>
+    <div class="grid-main-wide">
+      <div>
+        <div id="exec-drill-header"></div>
+        <div class="panel mt-15">
+          <div class="panel-hdr"><div class="panel-title">Onboarding Journey — All 10 Phases</div><div id="exec-drill-prog-lbl" style="font-size:11px;font-family:var(--ff-mono);color:var(--muted)"></div></div>
+          <div class="panel-body"><div id="exec-drill-tl" class="tl"></div></div>
+        </div>
+        <div class="panel mt-15"><div class="panel-hdr"><div class="panel-title">📁 Case Notes</div></div><div class="panel-body" id="exec-drill-notes" style="max-height:220px;overflow-y:auto"></div></div>
+      </div>
+      <div class="flex-col">
+        <div class="nba-card"><div class="nba-header"><div class="nba-icon">🧠</div><div class="nba-lbl">Executive Summary</div></div><div id="exec-drill-nba" class="nba-action"></div></div>
+        <div class="panel"><div class="panel-hdr"><div class="panel-title">Phase Completion</div></div><div class="panel-body" id="exec-drill-phases" style="max-height:300px;overflow-y:auto"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ PM VIEW ══════════════════════ -->
+<div id="view-pm" class="view">
+  <div id="pm-list">
+    <div class="page-hdr">
+      <div><div class="page-title" id="pm-page-title">PM Dashboard <span class="page-sub">My active onboarding engagements</span></div></div>
+      <div class="hdr-actions">
+        <div class="searchbar"><span style="color:var(--muted);font-size:11px">⌕</span><input type="text" placeholder="Search…" oninput="pmSearch(this.value)"></div>
+        <div id="pm-switcher" style="display:flex;gap:4px">
+          <button class="ftab active" onclick="switchPM('Shubhodeep',this)">Shubhodeep</button>
+          <button class="ftab" onclick="switchPM('Abhinav',this)">Abhinav</button>
+          <button class="ftab" onclick="switchPM('Mahendi',this)">Mahendi</button>
+        </div>
+      </div>
+    </div>
+    <div class="kpi-row kpi-row-4">
+      <div class="kpi" style="--kc:var(--brand-light)"><div class="kpi-label">My Active Cases</div><div class="kpi-val" id="pm-kpi-active">—</div><div class="kpi-sub">In progress</div></div>
+      <div class="kpi" style="--kc:var(--red)"><div class="kpi-label">Blocked</div><div class="kpi-val" id="pm-kpi-blocked">—</div><div class="kpi-sub"><span class="dn">Needs action</span></div></div>
+      <div class="kpi" style="--kc:var(--amber)"><div class="kpi-label">Tasks Overdue</div><div class="kpi-val" id="pm-kpi-tasks">—</div><div class="kpi-sub">Across my cases</div></div>
+      <div class="kpi" style="--kc:var(--green)"><div class="kpi-label">Completed</div><div class="kpi-val" id="pm-kpi-done">—</div><div class="kpi-sub"><span class="up">This quarter</span></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">My Engagements</div>
+        <div class="ftabs">
+          <button class="ftab active" onclick="pmTabFilter('all',this)">All</button>
+          <button class="ftab" onclick="pmTabFilter('blocked',this)">Blocked</button>
+          <button class="ftab" onclick="pmTabFilter('progress',this)">In Progress</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Client</th><th>Status</th><th>Current Phase</th><th>Phase Owner</th><th>Tasks</th><th>Docs</th><th>Progress</th><th>Risk</th><th>Days</th><th>Action</th></tr></thead>
+        <tbody id="pmTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <!-- PM DRILL -->
+  <div id="pm-drill" style="display:none">
+    <button class="back-btn" onclick="pmBack()">← Back to My Cases</button>
+    <div class="grid-main-wide">
+      <div>
+        <div id="pm-drill-header"></div>
+        <div class="panel mt-15">
+          <div class="panel-hdr"><div class="panel-title">Onboarding Journey — Tasks &amp; Documents per Phase</div><span style="font-size:11px;font-family:var(--ff-mono);color:var(--muted)">Click phase to expand · Assign owners · Upload docs</span></div>
+          <div class="panel-body"><div id="pm-drill-tl" class="tl"></div></div>
+        </div>
+        <div class="panel mt-15">
+          <div class="panel-hdr"><div class="panel-title">📁 Case Notes</div><button class="btn btn-ghost btn-sm" onclick="toggleAddNote('pm')">+ Add Note</button></div>
+          <div class="panel-body">
+            <div id="pm-add-note-area" style="display:none;margin-bottom:11px"><div class="note-add"><textarea id="pm-note-input" rows="3" placeholder="Add a case note…"></textarea><div class="note-add-footer"><button class="btn btn-ghost btn-sm" onclick="cancelNote('pm')">Cancel</button><button class="btn btn-primary btn-sm" onclick="submitNote('pm')">Save Note</button></div></div></div>
+            <div id="pm-drill-notes" class="notes-feed" style="max-height:260px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex-col">
+        <div class="nba-card"><div class="nba-header"><div class="nba-icon">🧠</div><div class="nba-lbl">Next Best Action</div></div><div id="pm-drill-nba" class="nba-action" style="margin-bottom:8px"></div><div class="sec-lbl">Open Blockers</div><div id="pm-drill-blockers" class="blocker-list"></div></div>
+        <div class="panel"><div class="panel-hdr"><div class="panel-title">Analyst Team</div></div><div style="padding:6px 0" id="pm-analyst-load"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ ANALYST VIEW ══════════════════════ -->
+<div id="view-analyst" class="view">
+  <div id="analyst-list">
+    <div class="page-hdr">
+      <div><div class="page-title" id="analyst-page-title">Analyst Workbench <span class="page-sub">My assigned phases · Tasks &amp; document actions</span></div></div>
+      <div class="hdr-actions">
+        <div class="searchbar"><span style="color:var(--muted);font-size:11px">⌕</span><input type="text" placeholder="Search…" oninput="analystSearch(this.value)"></div>
+        <div id="analyst-switcher" style="display:flex;gap:4px;flex-wrap:wrap;max-width:500px"></div>
+      </div>
+    </div>
+    <div class="kpi-row kpi-row-4">
+      <div class="kpi" style="--kc:var(--brand-light)"><div class="kpi-label">Assigned Cases</div><div class="kpi-val" id="an-kpi-assigned">—</div><div class="kpi-sub">Active</div></div>
+      <div class="kpi" style="--kc:var(--red)"><div class="kpi-label">Docs Needed</div><div class="kpi-val" id="an-kpi-docs">—</div><div class="kpi-sub"><span class="dn">Missing / Expired</span></div></div>
+      <div class="kpi" style="--kc:var(--amber)"><div class="kpi-label">Tasks In Progress</div><div class="kpi-val" id="an-kpi-pending">—</div><div class="kpi-sub">Across my cases</div></div>
+      <div class="kpi" style="--kc:var(--green)"><div class="kpi-label">Tasks Completed</div><div class="kpi-val" id="an-kpi-done">—</div><div class="kpi-sub"><span class="up">This week</span></div></div>
+    </div>
+    <div id="analyst-work-items" class="flex-col" style="gap:11px"></div>
+  </div>
+  <!-- ANALYST DRILL -->
+  <div id="analyst-drill" style="display:none">
+    <button class="back-btn" onclick="analystBack()">← Back to My Work Items</button>
+    <div class="grid-main-wide">
+      <div>
+        <div id="analyst-drill-header"></div>
+        <div class="panel mt-15">
+          <div class="panel-hdr"><div class="panel-title">Onboarding Phases — Tasks &amp; Document Checklist</div><span style="font-size:11px;font-family:var(--ff-mono);color:var(--muted)">Tick tasks complete · Upload required documents</span></div>
+          <div class="panel-body"><div id="analyst-drill-tl" class="tl"></div></div>
+        </div>
+        <div class="panel mt-15">
+          <div class="panel-hdr"><div class="panel-title">📁 Activity Log</div><button class="btn btn-ghost btn-sm" onclick="toggleAddNote('analyst')">+ Log Activity</button></div>
+          <div class="panel-body">
+            <div id="analyst-add-note-area" style="display:none;margin-bottom:11px"><div class="note-add"><textarea id="analyst-note-input" rows="3" placeholder="Log activity…"></textarea><div class="note-add-footer"><button class="btn btn-ghost btn-sm" onclick="cancelNote('analyst')">Cancel</button><button class="btn btn-primary btn-sm" onclick="submitNote('analyst')">Save</button></div></div></div>
+            <div id="analyst-drill-notes" class="notes-feed" style="max-height:340px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex-col">
+        <div class="nba-card"><div class="nba-header"><div class="nba-icon">🧠</div><div class="nba-lbl">Next Best Action</div></div><div id="analyst-drill-nba" class="nba-action" style="margin-bottom:8px"></div><div class="sec-lbl">Open Blockers</div><div id="analyst-drill-blockers" class="blocker-list"></div></div>
+        <div class="panel"><div class="panel-hdr"><div class="panel-title">My Exit Criteria</div></div><div class="panel-body" id="analyst-exit-criteria"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ASSIGN MODAL -->
+<div class="overlay" id="assignModal">
+  <div class="modal">
+    <div class="modal-title">Assign Phase Owner</div>
+    <div id="modalStageInfo" style="margin-bottom:14px;padding:9px 11px;background:rgba(37,99,235,.07);border:1px solid rgba(59,130,246,.2);border-radius:5px;font-size:12px;color:var(--text2)"></div>
+    <label>Assign To</label>
+    <select id="assignSelect">
+      <option value="">Select analyst…</option>
+      <option value="Ketan (KYC/AML)">Ketan — KYC / AML</option>
+      <option value="Jatinder (Compliance)">Jatinder — Compliance</option>
+      <option value="Aritra (Legal)">Aritra — Legal &amp; Regulatory</option>
+      <option value="Juhi (Ops)">Juhi — Operations</option>
+      <option value="Ashutosh (Settlement)">Ashutosh — Settlement</option>
+      <option value="Prakash (KYC/AML)">Prakash — KYC / AML</option>
+      <option value="Ankit (Compliance)">Ankit — Compliance</option>
+      <option value="Nilesh (Ops/Tech)">Nilesh — Ops &amp; Technology</option>
+    </select>
+    <label>Priority</label>
+    <select id="assignPriority">
+      <option value="High">High — Immediate action</option>
+      <option value="Medium">Medium — Within 48h</option>
+      <option value="Low">Low — This week</option>
+    </select>
+    <label>Note (optional)</label>
+    <input type="text" id="assignNote" placeholder="e.g. Client chased — needs escalation">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmAssign()">Confirm Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILE VIEWER MODAL -->
+<div class="overlay" id="fileViewModal">
+  <div class="file-modal">
+    <div class="file-modal-hdr">
+      <div class="file-modal-title" id="fileModalTitle">Document Preview</div>
+      <div class="modal-close-x" onclick="closeFileModal()">✕</div>
+    </div>
+    <div class="file-modal-body" id="fileModalBody"></div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="overlay" id="uploadModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title" id="uploadModalTitle">Upload Document</div>
+    <div id="uploadModalContext" style="margin-bottom:14px;padding:9px 11px;background:rgba(37,99,235,.07);border:1px solid rgba(59,130,246,.2);border-radius:5px;font-size:12px;color:var(--text2)"></div>
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <input type="file" id="fileInput" onchange="handleFileSelect(event)" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xlsx,.xls">
+      <div class="upload-zone-icon">📂</div>
+      <div class="upload-zone-label">Click to browse or drag &amp; drop</div>
+      <div class="upload-zone-sub">PDF, Word, Excel, JPEG, PNG · Max 25MB</div>
+    </div>
+    <div class="upload-progress" id="uploadProgress">
+      <div class="upload-bar-track"><div class="upload-bar-fill" id="uploadBarFill" style="width:0%"></div></div>
+      <div class="upload-status" id="uploadStatus">Uploading…</div>
+    </div>
+    <div class="modal-actions" style="margin-top:14px">
+      <button class="btn btn-ghost" onclick="closeUploadModal()">Cancel</button>
+      <button class="btn btn-primary" id="confirmUploadBtn" onclick="confirmUpload()" disabled style="opacity:.5">Upload &amp; Submit</button>
+    </div>
+  </div>
+</div>
+<script>
+// ═══════════════════════════════════════════════════════
+//  YOUR 10-PHASE ONBOARDING PROCESS (from Excel)
+// ═══════════════════════════════════════════════════════
+const PHASES = [
+  {
+    id:'P1', name:'Planning & Mobilisation', short:'P&M',
+    desc:'Defining project scope, resourcing, plan engagement model basis Sales handover',
+    tasks:[
+      {id:'p1t1', name:'Sales Handover', owner:'Relationship Managers', exit:'Onboarding team handshake, required docs confirmed'},
+      {id:'p1t2', name:'Project Creation in ServiceNow / workflow application', owner:'Relationship Managers', exit:'Project successfully created in workflow application'},
+      {id:'p1t3', name:'Auto feed of information from sales platform to workflow apps', owner:'Relationship Managers', exit:'Vital information reflecting in workflow application'},
+      {id:'p1t4', name:'Define the Project Scope', owner:'Program Manager', exit:'Project scope joint agreement'},
+      {id:'p1t5', name:'Project Budget, Resourcing & Resource Allocation', owner:'Program Manager', exit:'Resource & budget commitment'},
+      {id:'p1t6', name:'Prepare High Level Project Plan Milestones', owner:'Program Manager', exit:'Project Plan Milestone joint agreement'},
+      {id:'p1t7', name:'Project Cost Estimates', owner:'Program Manager', exit:'Internal agreement on project costs'},
+      {id:'p1t8', name:'Assemble Program Governance & RACI; notify stakeholders', owner:'Program Manager', exit:'Governance Model joint agreement'},
+      {id:'p1t9', name:'Program templates, RAID log, folder structure created & distributed', owner:'Program Manager', exit:'Templates distributed'},
+      {id:'p1t10', name:'Define Engagement Model', owner:'Program Manager', exit:'Engagement Model joint agreement'},
+      {id:'p1t11', name:'Terms of Reference document completed', owner:'Program Manager', exit:'Doc reviewed & agreed'},
+      {id:'p1t12', name:'Audit Framework & Artifact Traceability completed', owner:'Program Manager', exit:'Audit framework complete'},
+      {id:'p1t13', name:'Metric Definition', owner:'Relationship Managers', exit:'Metrics defined & agreed'},
+      {id:'p1t14', name:'Implement Change Control Protocol and Change Control Log', owner:'Program Manager', exit:'Protocol jointly agreed'},
+    ]
+  },
+  {
+    id:'P2', name:'Analysis & Due Diligence', short:'A&DD',
+    desc:'Feasibility study, client KYC/AML, Target Operating Model, scope of services',
+    tasks:[
+      {id:'p2t1', name:'Implement information security procedures for client data gathering', owner:'Program Manager', exit:'Procedures implemented'},
+      {id:'p2t2', name:'Complete credit review', owner:'KYC Workstream Lead', exit:'Client within required credit rating threshold'},
+      {id:'p2t3', name:'Complete KYC on Investment Manager legal entity', owner:'KYC Workstream Lead', exit:'KYC criteria met'},
+      {id:'p2t4', name:'Complete KYC for all funds and associated entities', owner:'KYC Workstream Lead', exit:'KYC criteria met'},
+      {id:'p2t5', name:'Gather client details from previous custodian', owner:'Program Manager', exit:'Client details received'},
+      {id:'p2t6', name:'Review scope of services and requirements across all products', owner:'Workstream Leads', exit:'Review complete'},
+      {id:'p2t7', name:'Review all project artifacts including engagement model, governance, SLD, ToR', owner:'Program Manager', exit:'Review complete'},
+      {id:'p2t8', name:'Workstreams confirm resources and timeline for project delivery', owner:'Workstream Leads', exit:'Email confirmation from Workstream Leads'},
+      {id:'p2t9', name:'Resource confirmation and planning for BAU', owner:'Workstream Leads', exit:'Confirmed'},
+      {id:'p2t10', name:'BAU Ops Hiring to support new business', owner:'Ops Workstreams', exit:'Ops Leads email confirmation'},
+      {id:'p2t11', name:'Data Collection: Fund Attribute Sheet, FAQ form, security type list', owner:'Program Manager', exit:'Fund list complete with all required attributes'},
+      {id:'p2t12', name:'Workstream level requirement review, deep dives, workflow documentation', owner:'Ops Workstreams', exit:'Reviews complete'},
+      {id:'p2t13', name:'Identify any non-standard process, reporting or data requirements', owner:'Ops Workstreams', exit:'Reviews complete'},
+      {id:'p2t14', name:'If non-standard processes identified, revert to Pricing Team', owner:'Ops Workstreams', exit:"All non-standard / manual processes ID'd"},
+      {id:'p2t15', name:'Conduct Due Diligence Workshops with governance model members', owner:'Program Manager', exit:'Workshops complete'},
+      {id:'p2t16', name:'Agree the Scope of Services', owner:'Ops Workstreams', exit:'Workstream Lead agreement gathered'},
+      {id:'p2t17', name:'Compile Target Operating Model (TOM) including deviations from standard', owner:'Ops Workstreams', exit:'TOM documented & agreed'},
+      {id:'p2t18', name:'Gather workstream lead sign-off on completeness of requirements', owner:'Workstream Lead', exit:'Workstream Lead approval'},
+      {id:'p2t19', name:"Confirm Service Level Description ('SLD')", owner:'Workstream Lead', exit:'Workstream Leads & Deal Team approval'},
+      {id:'p2t20', name:'Agree trade ticket format and delivery method', owner:'Workstream Lead', exit:'Agreement on trade file format & delivery method'},
+    ]
+  },
+  {
+    id:'P3', name:'Contracting / Legal', short:'Legal',
+    desc:'Completion of all legal formalities and signing of contractual agreements',
+    tasks:[
+      {id:'p3t1', name:'Bespoke Requirements: Required business controller approvals', owner:'Contracts Workstream Lead', exit:'Notifications sent, approvals gathered'},
+      {id:'p3t2', name:'Bespoke Requirements: Business Acceptance — Pricing Sign-off', owner:'Contracts Workstream Lead', exit:'Pricing agreement'},
+      {id:'p3t3', name:'Bespoke Requirements: Business Acceptance — Client Acceptance', owner:'Contracts Workstream Lead', exit:'Joint agreement'},
+      {id:'p3t4', name:'Confirm external approval requirements for Custody Assignment (legal/SEC/Board)', owner:'Contracts Workstream Lead', exit:'Approval requirements confirmed'},
+      {id:'p3t5', name:'Agreements & Fee Schedule signed by Client (Custody, Depositary, FCM)', owner:'Contracts Workstream Lead', exit:'Agreements signed'},
+      {id:'p3t6', name:'Countersign the Agreements and Fee Schedule', owner:'Contracts Workstream Lead', exit:'Agreements counter-signed'},
+      {id:'p3t7', name:'Execute service agreements & fee card, circulate final versions', owner:'Contracts Workstream Lead', exit:'Service Agreements & Fee Cards circulated'},
+      {id:'p3t8', name:'Provide General Power of Attorney for global documents & tax reclaims', owner:'Contracts Workstream Lead', exit:'Power of Attorney signed'},
+      {id:'p3t9', name:'Receive Authorised Participants Agreement with Signature page (if applicable)', owner:'Contracts Workstream Lead', exit:'AP Agreement received'},
+      {id:'p3t10', name:'Prospectus (Depositary)', owner:'Contracts Workstream Lead', exit:'Prospectus provided'},
+      {id:'p3t11', name:'Ensure Custody Agreement in place with all appendices, fee schedule, FX Mandate', owner:'Contracts Workstream Lead', exit:'Custody Agreement Package complete'},
+      {id:'p3t12', name:'Confirm current vendor / record keeper notified of custodian appointment', owner:'Account Opening Workstream Lead', exit:'Confirm email'},
+      {id:'p3t13', name:'Pre-populate TSQ, Attestation, Declaration, Power of Attorney — obtain client sign-off', owner:'Contracts Workstream Lead', exit:'Tax Package complete'},
+      {id:'p3t14', name:'Filing for Local Market and ADRs', owner:'Account Opening Workstream Lead', exit:'Local Market Filing complete'},
+      {id:'p3t15', name:'Provide Securities Lending Agreement / 3rd party lending guidelines if applicable', owner:'Contracts Workstream Lead', exit:'Markets Contract finalised'},
+      {id:'p3t16', name:'Complete and execute DDA account opening documentation', owner:'Cash Management Workstream', exit:'DDA documentation complete'},
+      {id:'p3t17', name:'Provide Authorisation Letter for 3rd party portal access', owner:'Investment Manager Relationship Workstream', exit:'Client provided Authorisation Letter'},
+    ]
+  },
+  {
+    id:'P4', name:'Build', short:'Build',
+    desc:'System setups & development configurations by IT team based on requirements from Analysis phase',
+    tasks:[
+      {id:'p4t1', name:'Build for additional field values in downstream IBOR reporting', owner:'Technology Lead — Data Delivery Workstream', exit:'Build complete'},
+      {id:'p4t2', name:'Build for customisations in file formats', owner:'Technology Lead — Data Delivery Workstream', exit:'Build complete'},
+      {id:'p4t3', name:'Build for bespoke requirements', owner:'Technology Lead — Data Delivery Workstream', exit:'Build complete'},
+    ]
+  },
+  {
+    id:'P5', name:'Testing / Acceptance', short:'Testing',
+    desc:'Formally validating all setups by verifying every test case matches expected BAU outcome',
+    tasks:[
+      {id:'p5t1', name:'Test Plan preparation, distribution, review & approval', owner:'Program Manager', exit:'Test Plan complete'},
+      {id:'p5t2', name:'Define test scope', owner:'Program Manager', exit:'Test scope complete'},
+      {id:'p5t3', name:'Define Testing Strategy', owner:'Program Manager', exit:'Test strategy complete'},
+      {id:'p5t4', name:'Define test cases', owner:'Program Manager', exit:'Test cases complete'},
+      {id:'p5t5', name:'Get sign-off on testing strategy', owner:'Program Manager', exit:'Test strategy sign-off complete'},
+      {id:'p5t6', name:'Get sign-off on test cases', owner:'Program Manager', exit:'Test cases sign-off complete'},
+      {id:'p5t7', name:'Define test steps, assign owners & timelines', owner:'Program Manager', exit:'Test steps complete'},
+      {id:'p5t8', name:'Set up governance calls for testing status updates', owner:'Program Manager', exit:'Governance calls scheduled'},
+      {id:'p5t9', name:'Confirm builds are complete across workstreams', owner:'Technology Leads on Workstreams', exit:'Build Completion Confirmation'},
+      {id:'p5t10', name:'Confirm Testing Readiness across workstreams', owner:'Technology Leads on Workstreams', exit:'Test Readiness Confirmation across workstreams'},
+      {id:'p5t11', name:'SIT Execution', owner:'Technology Leads on Workstreams', exit:'Workstream Tech Lead confirms SIT complete'},
+      {id:'p5t12', name:'UAT Execution', owner:'Operations Lead on Workstream', exit:'Workstream Ops Lead confirms UAT complete'},
+      {id:'p5t13', name:'JSIT Swift Execution', owner:'Technology Leads on Workstreams', exit:'Workstream Tech Lead confirms JSIT complete'},
+      {id:'p5t14', name:'JUAT Execution', owner:'Operations Lead on Workstream', exit:'Workstream Ops Lead confirms JUAT complete'},
+      {id:'p5t15', name:'Confirm all testing complete & jointly accepted across all workstreams', owner:'Workstream Leads', exit:'Joint Business Agreement — Testing is complete'},
+    ]
+  },
+  {
+    id:'P6', name:'Data Setup / Conversion', short:'Setup',
+    desc:'Completion of account setup in information systems and migration from prior custodian',
+    tasks:[
+      {id:'p6t1', name:'Review Migration Principles / Approach Document (Custody Conversion)', owner:'Account Opening & Conversion Workstream Lead', exit:'Review complete'},
+      {id:'p6t2', name:'Bank account numbers reserved', owner:'Account Opening & Conversion Workstream Lead', exit:'Account reserved'},
+      {id:'p6t3', name:'Bank account opened (dependent on KYC completion & Agreement execution)', owner:'Account Opening & Conversion Workstream Lead', exit:'Account opened'},
+      {id:'p6t4', name:'MT 300s Setup (FX Ops)', owner:'Technology Lead — Trade Processing', exit:'Setup complete'},
+      {id:'p6t5', name:'Determine trade file delivery method; setup connection/coding if required', owner:'Technology Lead — Trade Processing', exit:'Setup complete'},
+      {id:'p6t6', name:'Trade Capture: Trade file format finalised and coded', owner:'Technology Lead — Trade Processing', exit:'Setup complete'},
+      {id:'p6t7', name:'Trade Capture: FTP setup', owner:'Technology Lead — Trade Processing', exit:'Setup complete'},
+      {id:'p6t8', name:'Build Data Delivery Interface', owner:'Technology Lead — Data Delivery', exit:'Setup complete'},
+      {id:'p6t9', name:'Establish TLS connection', owner:'Technology Lead — Trade Processing', exit:'Setup complete'},
+      {id:'p6t10', name:'Swift Coding', owner:'Technology Lead — Trade Processing', exit:'Setup complete'},
+      {id:'p6t11', name:'SFTP setup', owner:'Technology Lead — Data Delivery', exit:'Setup complete'},
+      {id:'p6t12', name:'Set up Accounts on Custodian Platforms', owner:'Account Opening & Conversion Workstream Lead', exit:'Account setup'},
+      {id:'p6t13', name:'Set up beneficial owners on applicable platform', owner:'Account Opening & Conversion Workstream Lead', exit:'Beneficial Owners setup'},
+      {id:'p6t14', name:'Establish Proxy Setup', owner:'Account Opening & Conversion Workstream Lead', exit:'Proxy setup'},
+      {id:'p6t15', name:'FX Account Setup (Standing Instructions)', owner:'Account Opening & Conversion Workstream Lead', exit:'Account setup'},
+      {id:'p6t16', name:'Complete Global Custody platform account openings for all entities', owner:'Account Opening & Conversion Workstream Lead', exit:'Custody system account opened'},
+      {id:'p6t17', name:'FundSettle / Clearstream Setup', owner:'Account Opening & Conversion Workstream Lead', exit:'FundSettle/Clearstream account setup'},
+      {id:'p6t18', name:'Markets Account Setup — Sec Lending, Collateral, FX', owner:'Account Opening & Conversion Workstream Lead', exit:'Details shared with GM'},
+      {id:'p6t19', name:'Client portal access & 3rd party setup', owner:'Account Opening & Conversion Workstream Lead', exit:'Setup complete'},
+      {id:'p6t20', name:'Complete global documentation by market for account openings, transfers, tax reclaims', owner:'Account Opening & Conversion Workstream Lead', exit:'Documentation complete'},
+      {id:'p6t21', name:'Reconcile market openings to accounts on Global Custody platform', owner:'Account Opening & Conversion Workstream Lead', exit:'Recon complete'},
+      {id:'p6t22', name:'Confirm all global markets open; establish workaround for markets not open', owner:'Account Opening & Conversion Workstream Lead', exit:'Global markets open'},
+      {id:'p6t23', name:'Discuss asset transfer process; identify special requirements', owner:'Account Opening & Conversion Workstream Lead', exit:'Process agreement documented'},
+      {id:'p6t24', name:'Work with Investment Managers to determine assets included in transfers', owner:'Account Opening & Conversion Workstream Lead', exit:'Asset list finalised'},
+      {id:'p6t25', name:'Receive signed trade ticket for initial investments', owner:'Account Opening & Conversion Workstream Lead', exit:'Signed trade ticket received'},
+      {id:'p6t26', name:'Ensure Standard Settlement Instructions exchanged with all relevant parties', owner:'Account Opening & Conversion Workstream Lead', exit:'Confirm all SSIs shared'},
+      {id:'p6t27', name:'Notify all internal teams of Conversion Dates including account numbers', owner:'Account Opening & Conversion Workstream Lead', exit:'Programme email sent'},
+      {id:'p6t28', name:'Confirm asset transfer readiness complete', owner:'Account Opening & Conversion Workstream Lead', exit:'GCA Workstream Lead sign-off'},
+    ]
+  },
+  {
+    id:'P7', name:'Ops Readiness', short:'Ops Ready',
+    desc:'Validation from Ops on completion of setups and confirmation systems are ready for BAU',
+    tasks:[
+      {id:'p7t1', name:'Confirm all setup complete, procedures in place, 3rd parties ready, ops team lead sign-off', owner:'Workstream Lead', exit:'Procedures complete, functional team in place and ready'},
+      {id:'p7t2', name:'Go No-Go Playbook completed', owner:'Account Opening & Conversion Workstream Lead', exit:'Account Opening Workstream Lead sign-off'},
+      {id:'p7t3', name:'Request prior custodian / investment manager reconciliation prior to conversion date', owner:'Account Opening & Conversion Workstream Lead', exit:'Account Opening Workstream Lead sign-off'},
+      {id:'p7t4', name:'Confirm trade file is finalised and in production', owner:'Account Opening & Conversion Workstream Lead', exit:'Account Opening Workstream Lead sign-off'},
+    ]
+  },
+  {
+    id:'P8', name:'Go-Live', short:'Go-Live',
+    desc:'Enabling systems for client with required funds/assets in account ready for BAU use',
+    tasks:[
+      {id:'p8t1', name:'Share timing of cutover', owner:'Account Opening & Conversion Workstream Lead', exit:'Runbook complete & agreed'},
+      {id:'p8t2', name:"Confirm 'go status' — discuss pending items & confirm contingency plans", owner:'Program Manager', exit:'Steerco approval'},
+      {id:'p8t3', name:'Receive notification that global markets are open', owner:'Account Opening & Conversion Workstream Lead', exit:'Confirmation'},
+      {id:'p8t4', name:'Confirm with prior provider any written instructions for movement of cash & securities', owner:'Account Opening & Conversion Workstream Lead', exit:'Confirmation'},
+      {id:'p8t5', name:'Conversion Date: share status of cash and asset transfers', owner:'Account Opening & Conversion Workstream Lead', exit:'Progress updates'},
+      {id:'p8t6', name:'Confirm cash and asset transfer is complete', owner:'Account Opening & Conversion Workstream Lead', exit:'Steerco approval'},
+      {id:'p8t7', name:'Initial In-Kind (Inkind)', owner:'Account Opening & Conversion Workstream Lead', exit:'Inkind complete'},
+      {id:'p8t8', name:'Complete Custody Settlement date tasks', owner:'Account Opening & Conversion Workstream Lead', exit:'All settlement date tasks complete'},
+      {id:'p8t9', name:'Liaise with counterparty regarding any failed trades until settlement', owner:'Account Opening & Conversion Workstream Lead', exit:'All failed trades resolved'},
+      {id:'p8t10', name:'Liaise with counterparty regarding any additional cash or stock', owner:'Account Opening & Conversion Workstream Lead', exit:'All additional items resolved'},
+      {id:'p8t11', name:'Ensure all trades settled', owner:'Account Opening & Conversion Workstream Lead', exit:'All trades settled'},
+      {id:'p8t12', name:'Receive notification that custodian has sent required transmissions / reports', owner:'Data Delivery Workstream', exit:'Client approval'},
+    ]
+  },
+  {
+    id:'P9', name:'Hypercare', short:'Hypercare',
+    desc:'Post go-live support for limited period by the onboarding team',
+    tasks:[
+      {id:'p9t1', name:'Confirm that Day 1 process is complete', owner:'Account Opening & Conversion Workstream Lead', exit:'Confirmation delivered'},
+      {id:'p9t2', name:'Manage Day 2 items to be completed in period immediately post-launch', owner:'Account Opening & Conversion Workstream Lead', exit:'Confirmation delivered'},
+      {id:'p9t3', name:"Residual Activities Management post go-live, including monitoring of 'First of Firsts' list until full handover to BAU", owner:'Account Opening & Conversion Workstream Lead', exit:'Confirmation delivered'},
+    ]
+  },
+  {
+    id:'P10', name:'Project Closure', short:'Closure',
+    desc:'Formal closure after stakeholder sign-off that all requirements delivered and process handed to BAU',
+    tasks:[
+      {id:'p10t1', name:'Confirm timing of service review meetings following project end', owner:'Program Manager', exit:'Service Review Meetings scheduled'},
+      {id:'p10t2', name:'Receive project closure announcement with listing of remaining open items', owner:'Program Manager', exit:'Project Closure Announcement'},
+      {id:'p10t3', name:'Complete Lessons Learned', owner:'Program Manager', exit:'Lessons Learned Survey complete by Program Manager'},
+      {id:'p10t4', name:'Distribute the Lessons Learned Survey', owner:'Program Manager', exit:'Lessons Learned Survey completed by all project leads'},
+      {id:'p10t5', name:'Client Onboarding Satisfaction Survey sent to all stakeholders', owner:'Program Manager', exit:'Client Survey completed'},
+      {id:'p10t6', name:'Compile the Lessons Report', owner:'Program Manager', exit:'Report created'},
+      {id:'p10t7', name:'Distribute Lessons Report', owner:'Program Manager', exit:'Report distributed'},
+      {id:'p10t8', name:'Conduct post-implementation review session', owner:'Program Manager', exit:'Review Session complete'},
+      {id:'p10t9', name:'Circulate the Post Implementation Summary', owner:'Program Manager', exit:'Summary distributed'},
+      {id:'p10t10', name:'Finalise cost estimates versus actuals', owner:'Program Manager', exit:'Budgeting compare complete'},
+      {id:'p10t11', name:'Identify post-implementation actions and owners', owner:'Program Manager', exit:'CAIRD Log assignments'},
+      {id:'p10t12', name:'Handover open items to BAU for ongoing completion tracking', owner:'Program Manager', exit:'CAIRD Log passed to BAU'},
+      {id:'p10t13', name:'Handover to BAU complete', owner:'Program Manager', exit:'Email confirmation on handoff'},
+      {id:'p10t14', name:'Complete Project Closure document', owner:'Program Manager', exit:'Project Closure doc complete'},
+      {id:'p10t15', name:'Sign off on project', owner:'Program Manager', exit:'Leadership email sign-off gathered'},
+      {id:'p10t16', name:'Disband project team', owner:'Program Manager', exit:'n/a'},
+      {id:'p10t17', name:'Project artifacts archived in accordance with procedures', owner:'Program Manager', exit:'All artifacts saved'},
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+//  DOCUMENT REQUIREMENTS PER PHASE
+// ═══════════════════════════════════════════════════════
+const PHASE_DOCS = {
+  'P1': [
+    {id:'d1a', name:'Sales Handover Form', required:true},
+    {id:'d1b', name:'Project Initiation Document (PID)', required:true},
+    {id:'d1c', name:'RACI Matrix', required:true},
+    {id:'d1d', name:'High-Level Project Plan', required:true},
+    {id:'d1e', name:'Terms of Reference', required:true},
+    {id:'d1f', name:'Change Control Log (Template)', required:false},
+  ],
+  'P2': [
+    {id:'d2a', name:'KYC Pack — Investment Manager Entity', required:true},
+    {id:'d2b', name:'KYC Pack — All Funds & Associated Entities', required:true},
+    {id:'d2c', name:'Credit Review Report', required:true},
+    {id:'d2d', name:'Fund Attribute Sheet / FAQ Form', required:true},
+    {id:'d2e', name:'Target Operating Model (TOM) Document', required:true},
+    {id:'d2f', name:'Scope of Services Agreement', required:true},
+    {id:'d2g', name:'Service Level Description (SLD)', required:true},
+    {id:'d2h', name:'Due Diligence Workshop Minutes', required:false},
+  ],
+  'P3': [
+    {id:'d3a', name:'Custody Agreement (Executed)', required:true},
+    {id:'d3b', name:'Fee Schedule (Signed)', required:true},
+    {id:'d3c', name:'Depositary Agreement (if applicable)', required:false},
+    {id:'d3d', name:'General Power of Attorney', required:true},
+    {id:'d3e', name:'Board Resolution — Approval to Onboard', required:true},
+    {id:'d3f', name:'Authorised Participants Agreement', required:false},
+    {id:'d3g', name:'Tax Package (TSQ, Attestation, Declaration)', required:true},
+    {id:'d3h', name:'DDA Account Opening Documentation', required:true},
+    {id:'d3i', name:'Securities Lending Agreement (if applicable)', required:false},
+  ],
+  'P4': [
+    {id:'d4a', name:'Build Specification Document', required:true},
+    {id:'d4b', name:'IBOR Reporting Field Configuration', required:true},
+    {id:'d4c', name:'Bespoke File Format Specification', required:false},
+    {id:'d4d', name:'Build Sign-off Confirmation', required:true},
+  ],
+  'P5': [
+    {id:'d5a', name:'Test Plan (Approved)', required:true},
+    {id:'d5b', name:'Test Cases & Test Steps Document', required:true},
+    {id:'d5c', name:'SIT Execution Report', required:true},
+    {id:'d5d', name:'UAT Execution Report', required:true},
+    {id:'d5e', name:'JSIT Swift Test Results', required:false},
+    {id:'d5f', name:'Joint Business Agreement — Testing Complete', required:true},
+  ],
+  'P6': [
+    {id:'d6a', name:'Migration Principles / Approach Document', required:true},
+    {id:'d6b', name:'Account Opening Forms (All Entities)', required:true},
+    {id:'d6c', name:'Standard Settlement Instructions (SSI)', required:true},
+    {id:'d6d', name:'SWIFT Connectivity Confirmation', required:true},
+    {id:'d6e', name:'Trade File Format Confirmation', required:true},
+    {id:'d6f', name:'Global Markets Account Opening — Market Documentation', required:true},
+    {id:'d6g', name:'Asset Transfer List (Securities & Cash)', required:true},
+    {id:'d6h', name:'GCA Workstream Lead Sign-off', required:true},
+  ],
+  'P7': [
+    {id:'d7a', name:'Ops Readiness Sign-off (Workstream Leads)', required:true},
+    {id:'d7b', name:'Go / No-Go Playbook', required:true},
+    {id:'d7c', name:'Pre-Conversion Reconciliation Report', required:true},
+    {id:'d7d', name:'Trade File Production Confirmation', required:true},
+  ],
+  'P8': [
+    {id:'d8a', name:'Go-Live Runbook', required:true},
+    {id:'d8b', name:'Steerco Go-Status Approval', required:true},
+    {id:'d8c', name:'Cash & Asset Transfer Completion Confirmation', required:true},
+    {id:'d8d', name:'Settlement Date Tasks Sign-off', required:true},
+    {id:'d8e', name:'Failed Trades Resolution Log', required:false},
+    {id:'d8f', name:'First Transmission / Report Confirmation', required:true},
+  ],
+  'P9': [
+    {id:'d9a', name:'Day 1 Completion Report', required:true},
+    {id:'d9b', name:"First of Firsts Monitoring Log", required:true},
+    {id:'d9c', name:'Hypercare Sign-off / BAU Handover Confirmation', required:true},
+  ],
+  'P10': [
+    {id:'d10a', name:'Project Closure Document', required:true},
+    {id:'d10b', name:'Lessons Learned Report', required:true},
+    {id:'d10c', name:'Post Implementation Review Summary', required:true},
+    {id:'d10d', name:'Client Satisfaction Survey Results', required:false},
+    {id:'d10e', name:'Leadership Sign-off Email', required:true},
+    {id:'d10f', name:'CAIRD Log (Open Items → BAU)', required:true},
+    {id:'d10g', name:'Project Artifacts Archive Confirmation', required:true},
+  ],
+};
+
+// ═══════════════════════════════════════════════════════
+//  CLIENT DATA — using your 10 real phases
+// ═══════════════════════════════════════════════════════
+const PMS = {
+  Shubhodeep:{cases:[1,2], color:'#4f46e5', initials:'SB', role:'Senior Onboarding Manager'},
+  Abhinav:   {cases:[3,4], color:'#0ea5e9', initials:'AB', role:'Onboarding Manager'},
+  Mahendi:   {cases:[5,6], color:'#059669', initials:'MH', role:'Onboarding Manager'},
+};
+const ANALYSTS = [
+  {id:'KT', name:'Ketan',    role:'KYC / AML Analyst',          team:'KYC',        load:3, color:'#2563eb'},
+  {id:'JT', name:'Jatinder', role:'Compliance Analyst',          team:'Compliance', load:4, color:'#16a34a'},
+  {id:'AR', name:'Aritra',   role:'Legal & Regulatory Analyst',  team:'Legal',      load:2, color:'#9333ea'},
+  {id:'JH', name:'Juhi',     role:'Operations Analyst',          team:'Ops',        load:3, color:'#0891b2'},
+  {id:'AS', name:'Ashutosh', role:'Settlement Analyst',          team:'Settlement', load:2, color:'#b45309'},
+  {id:'PR', name:'Prakash',  role:'KYC / AML Analyst',           team:'KYC',        load:3, color:'#dc2626'},
+  {id:'AK', name:'Ankit',    role:'Compliance Analyst',           team:'Compliance', load:2, color:'#0d9488'},
+  {id:'NL', name:'Nilesh',   role:'Ops & Technology Analyst',    team:'Ops Tech',   load:2, color:'#7c3aed'},
+];
+const ANALYST_CASES = {Ketan:[1,3],Jatinder:[1,2],Aritra:[2,4],Juhi:[3],Ashutosh:[3,4],Prakash:[1,2],Ankit:[4],Nilesh:[4,5]};
+
+// Task completion state keyed by clientId_taskId
+const TASK_STATE = {};
+// Doc state keyed by clientId_phaseId
+const DOC_STATE = {
+  '1_P1':{d1a:{s:'received',u:{name:'SalesHandover_Meridian.pdf',by:'Shubhodeep',team:'Onboarding PM',date:'Dec 5',size:'340 KB'}},d1b:{s:'received',u:{name:'PID_Meridian_v2.pdf',by:'Shubhodeep',team:'Onboarding PM',date:'Dec 6',size:'520 KB'}},d1c:{s:'received',u:{name:'RACI_Meridian.xlsx',by:'Shubhodeep',team:'Onboarding PM',date:'Dec 6',size:'210 KB'}},d1d:{s:'received',u:{name:'ProjectPlan_Meridian.xlsx',by:'Shubhodeep',team:'Onboarding PM',date:'Dec 7',size:'415 KB'}},d1e:{s:'received',u:{name:'TermsOfReference.pdf',by:'Shubhodeep',team:'Onboarding PM',date:'Dec 7',size:'280 KB'}},d1f:{s:'received',u:{name:'ChangeControlLog.xlsx',by:'Shubhodeep',team:'Onboarding PM',date:'Dec 8',size:'125 KB'}}},
+  '1_P2':{d2a:{s:'received',u:{name:'KYC_IM_Entity_Meridian.pdf',by:'Ketan',team:'KYC',date:'Jan 8',size:'980 KB'}},d2b:{s:'expired',u:{name:'KYC_AllFunds_v1.pdf',by:'Ketan',team:'KYC',date:'Jan 10',size:'1.4 MB'}},d2c:{s:'received',u:{name:'CreditReview_Meridian.pdf',by:'Prakash',team:'KYC',date:'Jan 9',size:'340 KB'}},d2d:{s:'received',u:{name:'FundAttributeSheet.xlsx',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 9',size:'190 KB'}},d2e:{s:'missing'},d2f:{s:'missing'},d2g:{s:'review',u:{name:'SLD_Draft_Meridian.pdf',by:'Jatinder',team:'Compliance',date:'Feb 8',size:'430 KB'}},d2h:{s:'received',u:{name:'DDWorkshopMinutes.pdf',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 12',size:'215 KB'}}},
+  '2_P1':{d1a:{s:'received',u:{name:'SalesHandover_VeritasFX.pdf',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 3',size:'310 KB'}},d1b:{s:'received',u:{name:'PID_VeritasFX.pdf',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 4',size:'490 KB'}},d1c:{s:'received',u:{name:'RACI_Veritas.xlsx',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 4',size:'195 KB'}},d1d:{s:'received',u:{name:'ProjectPlan_Veritas.xlsx',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 5',size:'400 KB'}},d1e:{s:'received',u:{name:'ToR_Veritas.pdf',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 5',size:'265 KB'}},d1f:{s:'missing'}},
+  '2_P2':{d2a:{s:'received',u:{name:'KYC_IM_Veritas.pdf',by:'Prakash',team:'KYC',date:'Jan 7',size:'920 KB'}},d2b:{s:'received',u:{name:'KYC_Funds_Veritas.pdf',by:'Prakash',team:'KYC',date:'Jan 10',size:'1.3 MB'}},d2c:{s:'received',u:{name:'CreditReview_Veritas.pdf',by:'Prakash',team:'KYC',date:'Jan 11',size:'295 KB'}},d2d:{s:'received',u:{name:'FundAttrSheet_Veritas.xlsx',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 9',size:'175 KB'}},d2e:{s:'received',u:{name:'TOM_Veritas_v2.pdf',by:'Jatinder',team:'Compliance',date:'Jan 20',size:'680 KB'}},d2f:{s:'received',u:{name:'ScopeOfServices_Veritas.pdf',by:'Jatinder',team:'Compliance',date:'Jan 22',size:'310 KB'}},d2g:{s:'received',u:{name:'SLD_Veritas.pdf',by:'Jatinder',team:'Compliance',date:'Jan 25',size:'395 KB'}},d2h:{s:'received',u:{name:'DDWorkshopMinutes_Veritas.pdf',by:'Shubhodeep',team:'Onboarding PM',date:'Jan 15',size:'200 KB'}}},
+  '2_P3':{d3a:{s:'missing'},d3b:{s:'received',u:{name:'FeeSchedule_Veritas_Signed.pdf',by:'Aritra',team:'Legal',date:'Feb 3',size:'210 KB'}},d3c:{s:'missing'},d3d:{s:'missing'},d3e:{s:'received',u:{name:'BoardResolution_Veritas.pdf',by:'Aritra',team:'Legal',date:'Feb 5',size:'195 KB'}},d3f:{s:'missing'},d3g:{s:'review',u:{name:'TaxPackage_Veritas_draft.pdf',by:'Aritra',team:'Legal',date:'Feb 12',size:'540 KB'}},d3h:{s:'missing'},d3i:{s:'missing'}},
+  '3_P1':{d1a:{s:'received',u:{name:'SalesHandover_Atlas.pdf',by:'Abhinav',team:'Onboarding PM',date:'Jan 10',size:'295 KB'}},d1b:{s:'received',u:{name:'PID_Atlas.pdf',by:'Abhinav',team:'Onboarding PM',date:'Jan 11',size:'470 KB'}},d1c:{s:'received',u:{name:'RACI_Atlas.xlsx',by:'Abhinav',team:'Onboarding PM',date:'Jan 11',size:'185 KB'}},d1d:{s:'received',u:{name:'ProjectPlan_Atlas.xlsx',by:'Abhinav',team:'Onboarding PM',date:'Jan 12',size:'390 KB'}},d1e:{s:'received',u:{name:'ToR_Atlas.pdf',by:'Abhinav',team:'Onboarding PM',date:'Jan 12',size:'255 KB'}},d1f:{s:'received',u:{name:'ChangeLog_Atlas.xlsx',by:'Abhinav',team:'Onboarding PM',date:'Jan 13',size:'110 KB'}}},
+  '3_P2':{d2a:{s:'received',u:{name:'KYC_IM_Atlas.pdf',by:'Ketan',team:'KYC',date:'Jan 15',size:'870 KB'}},d2b:{s:'received',u:{name:'KYC_Funds_Atlas.pdf',by:'Ketan',team:'KYC',date:'Jan 18',size:'1.2 MB'}},d2c:{s:'received',u:{name:'CreditReview_Atlas.pdf',by:'Ketan',team:'KYC',date:'Jan 16',size:'310 KB'}},d2d:{s:'received',u:{name:'FundAttrSheet_Atlas.xlsx',by:'Abhinav',team:'Onboarding PM',date:'Jan 14',size:'165 KB'}},d2e:{s:'received',u:{name:'TOM_Atlas.pdf',by:'Jatinder',team:'Compliance',date:'Jan 28',size:'645 KB'}},d2f:{s:'received',u:{name:'ScopeServices_Atlas.pdf',by:'Jatinder',team:'Compliance',date:'Jan 30',size:'290 KB'}},d2g:{s:'received',u:{name:'SLD_Atlas.pdf',by:'Jatinder',team:'Compliance',date:'Feb 1',size:'370 KB'}},d2h:{s:'received',u:{name:'DDMinutes_Atlas.pdf',by:'Abhinav',team:'Onboarding PM',date:'Jan 22',size:'190 KB'}}},
+  '4_P1':{d1a:{s:'received',u:{name:'SalesHandover_Blackmount.pdf',by:'Abhinav',team:'Onboarding PM',date:'Nov 15',size:'280 KB'}},d1b:{s:'received',u:{name:'PID_Blackmount.pdf',by:'Abhinav',team:'Onboarding PM',date:'Nov 16',size:'455 KB'}},d1c:{s:'received',u:{name:'RACI_Blackmount.xlsx',by:'Abhinav',team:'Onboarding PM',date:'Nov 16',size:'180 KB'}},d1d:{s:'received',u:{name:'ProjectPlan_Blackmount.xlsx',by:'Abhinav',team:'Onboarding PM',date:'Nov 17',size:'385 KB'}},d1e:{s:'received',u:{name:'ToR_Blackmount.pdf',by:'Abhinav',team:'Onboarding PM',date:'Nov 17',size:'248 KB'}},d1f:{s:'received',u:{name:'ChangeLog.xlsx',by:'Abhinav',team:'Onboarding PM',date:'Nov 18',size:'105 KB'}}},
+  '5_P1':{d1a:{s:'received',u:{name:'SalesHandover_Crestline.pdf',by:'Mahendi',team:'Onboarding PM',date:'Dec 1',size:'300 KB'}},d1b:{s:'received',u:{name:'PID_Crestline.pdf',by:'Mahendi',team:'Onboarding PM',date:'Dec 2',size:'480 KB'}},d1c:{s:'received',u:{name:'RACI_Crestline.xlsx',by:'Mahendi',team:'Onboarding PM',date:'Dec 2',size:'190 KB'}},d1d:{s:'received',u:{name:'ProjectPlan_Crestline.xlsx',by:'Mahendi',team:'Onboarding PM',date:'Dec 3',size:'410 KB'}},d1e:{s:'received',u:{name:'ToR_Crestline.pdf',by:'Mahendi',team:'Onboarding PM',date:'Dec 3',size:'260 KB'}},d1f:{s:'received',u:{name:'ChangeLog_Crestline.xlsx',by:'Mahendi',team:'Onboarding PM',date:'Dec 4',size:'115 KB'}}},
+};
+
+// Generate task completion state
+function getTaskState(clientId, taskId) {
+  return TASK_STATE[clientId+'_'+taskId] || false;
+}
+function setTaskState(clientId, taskId, val) {
+  TASK_STATE[clientId+'_'+taskId] = val;
+}
+
+// ═══════════════════════════════════════════════════════
+//  CLIENT RECORDS — phases mapped to your 10-phase process
+// ═══════════════════════════════════════════════════════
+const CLIENTS = [
+  {id:1, name:'Meridian Capital', type:'Hedge Fund', status:'blocked', statusLabel:'Blocked', pm:'Shubhodeep', risk:'H', daysOpen:56, started:'Dec 5', month:'dec',
+   currentPhaseIdx:1, // 0=P1 done, stuck in P2
+   phaseProgress:[100,35,0,0,0,0,0,0,0,0],
+   nba:'KYC pack for all funds has expired — <strong>re-request certified copies urgently</strong>. TOM and Scope of Services documents still missing. Unblock Phase 2 before Phase 3 contracting can begin.',
+   blockers:['KYC Pack (All Funds) — expired, recertification required','Target Operating Model not yet produced','Scope of Services agreement outstanding'],
+   notes:[{author:'Ketan',role:'KYC / AML Analyst',team:'KYC',avatar:'KT',color:'#2563eb',date:'Feb 14, 10:32',text:'Chased client for re-certified KYC pack. Fund administrator says new docs ready by Feb 18. Flagged TOM gap to Jatinder.',tags:['KYC','Expired Docs']},{author:'Shubhodeep',role:'Onboarding PM',team:'Onboarding',avatar:'SB',color:'#4f46e5',date:'Feb 10, 14:15',text:'Escalated to client contact. TOM workshop rescheduled for Feb 17. Credit review and first KYC items clear.',tags:['PM Note','Escalation']},{author:'Jatinder',role:'Compliance Analyst',team:'Compliance',avatar:'JT',color:'#16a34a',date:'Feb 8, 09:44',text:'SLD under review — should clear once TOM is finalised. AML screening queued pending KYC pack.',tags:['Compliance','SLD']}],
+   analysts:['Ketan','Jatinder','Prakash']},
+
+  {id:2, name:'VeritasFX Ltd', type:'Broker-Dealer', status:'blocked', statusLabel:'Blocked', pm:'Shubhodeep', risk:'H', daysOpen:42, started:'Jan 3', month:'jan',
+   currentPhaseIdx:2,
+   phaseProgress:[100,100,40,0,0,0,0,0,0,0],
+   nba:'Phase 3 Legal stalled on <strong>Custody Agreement execution</strong>. DDA documentation and Power of Attorney outstanding. Push for client legal counsel response by COB Friday.',
+   blockers:['Custody Agreement not yet executed','General Power of Attorney outstanding','DDA Account Opening Documentation missing'],
+   notes:[{author:'Aritra',role:'Legal & Regulatory Analyst',team:'Legal',avatar:'AR',color:'#9333ea',date:'Feb 14, 17:30',text:'Custody Agreement clause 14.2 still in negotiation. Client legal counsel reached — expecting redline by Feb 17.',tags:['Legal','Contract']},{author:'Shubhodeep',role:'Onboarding PM',team:'Onboarding',avatar:'SB',color:'#4f46e5',date:'Feb 11, 14:00',text:'Escalated to RM. Client legal team turnaround slow. Flagged to Head of Legal.',tags:['Escalation','PM Note']},{author:'Jatinder',role:'Compliance Analyst',team:'Compliance',avatar:'JT',color:'#16a34a',date:'Feb 5, 10:15',text:'Phase 2 complete — TOM signed off, SLD agreed. Phase 3 now owner.',tags:['Phase 2 Complete']}],
+   analysts:['Aritra','Jatinder','Prakash']},
+
+  {id:3, name:'Atlas Asset Mgmt', type:'Asset Manager', status:'progress', statusLabel:'In Progress', pm:'Abhinav', risk:'M', daysOpen:28, started:'Jan 10', month:'jan',
+   currentPhaseIdx:2,
+   phaseProgress:[100,100,15,0,0,0,0,0,0,0],
+   nba:'Phase 3 Contracting just started. <strong>Custody Agreement and DDA documentation</strong> need to be prepared and sent to client for signature. Power of Attorney to follow.',
+   blockers:['Custody Agreement not yet issued to client'],
+   notes:[{author:'Abhinav',role:'Onboarding PM',team:'Onboarding',avatar:'AB',color:'#0ea5e9',date:'Feb 15, 11:20',text:'Phase 2 complete and signed off. Contracting workstream kicked off. Aritra briefed.',tags:['Phase 2 Complete','Contracting']},{author:'Ketan',role:'KYC / AML Analyst',team:'KYC',avatar:'KT',color:'#2563eb',date:'Feb 1, 09:00',text:'Full KYC pack complete for all entities. TOM workshop completed. SLD agreed.',tags:['KYC Complete','TOM']}],
+   analysts:['Ketan','Juhi','Ashutosh']},
+
+  {id:4, name:'Blackmount PE', type:'Private Equity', status:'progress', statusLabel:'In Progress', pm:'Abhinav', risk:'M', daysOpen:90, started:'Nov 15', month:'nov',
+   currentPhaseIdx:5,
+   phaseProgress:[100,100,100,100,100,60,0,0,0,0],
+   nba:'Phase 6 Data Setup well advanced. <strong>Global markets account opening</strong> and SSI distribution are the critical remaining steps. Target Ops Readiness by Feb 25.',
+   blockers:['2 global market account openings still pending','SSI not yet distributed to all counterparties'],
+   notes:[{author:'Juhi',role:'Operations Analyst',team:'Ops',avatar:'JH',color:'#0891b2',date:'Feb 15, 16:20',text:'26 of 28 Phase 6 tasks complete. Waiting on Singapore and Hong Kong market account confirmations.',tags:['Phase 6','Markets']},{author:'Abhinav',role:'Onboarding PM',team:'Onboarding',avatar:'AB',color:'#0ea5e9',date:'Feb 12, 09:30',text:'Testing phase complete. Moving to Data Setup. On track for Feb 28 Ops Readiness.',tags:['On Track','PM Note']}],
+   analysts:['Aritra','Juhi','Ashutosh','Ankit']},
+
+  {id:5, name:'Crestline Partners', type:'Private Equity', status:'complete', statusLabel:'Live', pm:'Mahendi', risk:'L', daysOpen:45, started:'Dec 1', month:'dec',
+   currentPhaseIdx:9,
+   phaseProgress:[100,100,100,100,100,100,100,100,100,80],
+   nba:'Client is <strong>live and in Hypercare</strong>. Project Closure phase underway. Schedule 30-day post-go-live service review.',
+   blockers:[],
+   notes:[{author:'Mahendi',role:'Onboarding PM',team:'Onboarding',avatar:'MH',color:'#059669',date:'Feb 1, 12:00',text:'Client went live on Feb 1. Hypercare monitoring in place. Closure workstream started.',tags:['Go Live','Hypercare']},{author:'Nilesh',role:'Ops & Technology Analyst',team:'Ops Tech',avatar:'NL',color:'#7c3aed',date:'Jan 28, 15:00',text:'All systems confirmed operational. First transmissions sent and acknowledged by client.',tags:['Systems','Live']}],
+   analysts:['Nilesh']},
+
+  {id:6, name:'Kestrel Macro Fund', type:'Hedge Fund', status:'complete', statusLabel:'Live', pm:'Mahendi', risk:'L', daysOpen:60, started:'Nov 20', month:'nov',
+   currentPhaseIdx:9,
+   phaseProgress:[100,100,100,100,100,100,100,100,100,100],
+   nba:'Client is <strong>fully live</strong>. Project Closure complete. Handover to BAU confirmed.',
+   blockers:[],
+   notes:[{author:'Mahendi',role:'Onboarding PM',team:'Onboarding',avatar:'MH',color:'#059669',date:'Jan 20, 10:00',text:'Project Closure complete. All artifacts archived. BAU handover confirmed.',tags:['Project Closure','Complete']}],
+   analysts:[]},
+];
+
+// ═══════════════════════════════════════════════════════
+//  DOC HELPERS
+// ═══════════════════════════════════════════════════════
+function getDocState(clientId, phaseId) { return DOC_STATE[clientId+'_'+phaseId] || {}; }
+function getDocStats(clientId, phaseId) {
+  const defs = PHASE_DOCS[phaseId] || [];
+  const state = getDocState(clientId, phaseId);
+  let received=0, missing=0, expired=0, review=0;
+  defs.forEach(d => {
+    const s = state[d.id]?.s || 'missing';
+    if(s==='received') received++;
+    else if(s==='expired') expired++;
+    else if(s==='review') review++;
+    else if(d.required) missing++;
+  });
+  return {total:defs.length, received, missing, expired, review, required:defs.filter(d=>d.required).length};
+}
+function docStatusIcon(s){return {received:'✅',missing:'❌',expired:'⚠️',review:'🔵'}[s]||'❌';}
+function docStatusClass(s){return {received:'ds-received',missing:'ds-missing',expired:'ds-expired',review:'ds-review'}[s]||'ds-missing';}
+function docStatusLabel(s){return {received:'Received',missing:'Missing',expired:'Expired',review:'In Review'}[s]||'Missing';}
+function fileIcon(n){if(!n)return '📄';const e=n.split('.').pop().toLowerCase();return {pdf:'📕',doc:'📘',docx:'📘',xlsx:'📗',xls:'📗',jpg:'🖼️',jpeg:'🖼️',png:'🖼️'}[e]||'📄';}
+function countOutstanding(cid){
+  let t=0;
+  const c=CLIENTS.find(x=>x.id===cid);
+  if(!c||c.status==='complete') return 0;
+  Object.keys(PHASE_DOCS).forEach(pid=>{const st=getDocStats(cid,pid);t+=st.missing+st.expired;});
+  return t;
+}
+
+function buildDocPanel(clientId, phaseId, canUpload=false, collapsed=true) {
+  const defs = PHASE_DOCS[phaseId];
+  if(!defs) return '';
+  const state = getDocState(clientId, phaseId);
+  const stats = getDocStats(clientId, phaseId);
+  const bad   = stats.missing + stats.expired;
+  const dcClass = bad===0 && stats.review===0 ? 'dc-full' : bad>0 ? 'dc-none' : 'dc-part';
+  const dcLabel = bad===0 && stats.review===0 ? `✓ ${stats.received}/${stats.total} Complete`
+                : bad>0 ? `${bad} Doc${bad>1?'s':''} Required`
+                : `${stats.review} Under Review`;
+  const panelId = `dp_${clientId}_${phaseId}`;
+  let rows='';
+  defs.forEach(d=>{
+    const ds  = state[d.id]?.s || 'missing';
+    const upl = state[d.id]?.u;
+    const viewBtn  = upl ? `<button class="btn-view-doc" onclick="openFileView(${clientId},'${phaseId}','${d.id}')">👁 View</button>` : '';
+    const uploadBtn= ((ds==='missing'||ds==='expired') && canUpload)
+      ? `<button class="btn-upload" onclick="openUploadModal(${clientId},'${phaseId}','${d.id}')">⬆ ${ds==='expired'?'Replace':'Upload'}</button>` : '';
+    const replaceBtn= ((ds==='received'||ds==='review') && canUpload)
+      ? `<button class="btn-replace" onclick="openUploadModal(${clientId},'${phaseId}','${d.id}')">↺</button>` : '';
+    const meta = upl
+      ? `<div class="doc-meta">By <span class="uploaded-by">${upl.by}</span> · ${upl.team} · ${upl.date} · ${upl.size}</div>`
+      : `<div class="doc-meta">${d.required?'<span style="color:var(--red)">Required</span>':'Optional'}</div>`;
+    rows+=`<div class="doc-row"><div class="doc-icon">${upl?fileIcon(upl.name):docStatusIcon(ds)}</div><div class="doc-info"><div class="doc-name">${d.name}</div>${meta}</div><span class="doc-status ${docStatusClass(ds)}">${docStatusLabel(ds)}</span><div class="doc-actions">${viewBtn}${uploadBtn}${replaceBtn}</div></div>`;
+  });
+  const gate = bad>0 ? `<div class="stage-gate sg-blocked">⛔ ${bad} required document${bad>1?'s':''} outstanding — phase blocked</div>`
+    : stats.review>0 ? `<div class="stage-gate sg-partial">⏳ ${stats.review} document${stats.review>1?'s':''} under review</div>`
+    : `<div class="stage-gate sg-ready">✅ All required documents received</div>`;
+  return `<div class="doc-panel" id="${panelId}">
+    <div class="doc-panel-hdr" onclick="toggleDocPanel('${panelId}')">
+      <span>📋 Phase Documents &nbsp;<span class="doc-completion ${dcClass}">${dcLabel}</span></span>
+      <span class="doc-panel-toggle" id="${panelId}_toggle">${collapsed?'▶ Expand':'▼ Collapse'}</span>
+    </div>
+    <div id="${panelId}_body" style="display:${collapsed?'none':'block'}">
+      <div class="doc-list">${rows}</div>${gate}
+    </div>
+  </div>`;
+}
+function toggleDocPanel(id){const b=document.getElementById(id+'_body'),t=document.getElementById(id+'_toggle'),h=b.style.display==='none';b.style.display=h?'block':'none';t.textContent=h?'▼ Collapse':'▶ Expand';}
+
+// ═══════════════════════════════════════════════════════
+//  TASK HELPERS
+// ═══════════════════════════════════════════════════════
+function buildTaskList(clientId, phaseId, taskIds, canCheck=false) {
+  const phase = PHASES.find(p=>p.id===phaseId);
+  if(!phase) return '';
+  const tasks = taskIds ? phase.tasks.filter(t=>taskIds.includes(t.id)) : phase.tasks;
+  if(!tasks.length) return '';
+  let html='<div class="task-list">';
+  tasks.forEach(t=>{
+    const done = getTaskState(clientId, t.id);
+    const checkCls = done?'checked':'';
+    const textCls  = done?'done-text':'';
+    const checkEl  = canCheck
+      ? `<div class="task-check ${checkCls}" onclick="toggleTask(${clientId},'${t.id}',this)">✓</div>`
+      : `<div class="task-check ${checkCls}" style="cursor:default">✓</div>`;
+    html+=`<div class="task-row ${done?'task-done':''}">
+      ${checkEl}
+      <div class="task-info">
+        <div class="task-name ${textCls}">${t.name}</div>
+        <div class="task-meta">
+          <span class="task-owner">👤 ${t.owner}</span>
+          <span class="task-exit">→ ${t.exit}</span>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  return html;
+}
+function toggleTask(clientId, taskId, el){
+  const cur = getTaskState(clientId, taskId);
+  setTaskState(clientId, taskId, !cur);
+  el.classList.toggle('checked', !cur);
+  const row = el.closest('.task-row');
+  row.classList.toggle('task-done', !cur);
+  const nameEl = row.querySelector('.task-name');
+  nameEl.classList.toggle('done-text', !cur);
+}
+
+// Phase progress calculation
+function calcPhaseProgress(c, phaseIdx) { return c.phaseProgress[phaseIdx] || 0; }
+function overallProgress(c) {
+  const sum = c.phaseProgress.reduce((a,b)=>a+b,0);
+  return Math.round(sum / PHASES.length);
+}
+
+// ═══════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════
+let currentRole='exec', execFilter='all', execMonthF='all', execSearchV='';
+let pmFilter='all', pmSearchV='', activePM='Shubhodeep';
+let activeAnalyst='Ketan', analystSearchV='';
+let modalStage=null, activeDrillClient=null;
+let pendingUpload={clientId:null,phaseId:null,docId:null,file:null};
+
+function progColor(p){return p===100?'var(--green)':p>75?'var(--brand-light)':p>50?'var(--amber)':'var(--red)';}
+function stClass(s){return {blocked:'st-blocked',review:'st-review',progress:'st-progress',complete:'st-live'}[s]||'st-progress';}
+function riskLabel(r){return r==='H'?'▲ HIGH':r==='M'?'◆ MED':'▼ LOW';}
+
+// ═══════════════════════════════════════════════════════
+//  ROLE SWITCHER
+// ═══════════════════════════════════════════════════════
+function setRole(role,btn){
+  currentRole=role;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['exec','pm','analyst'].forEach(r=>document.getElementById('view-'+r).classList.remove('active'));
+  document.getElementById('view-'+role).classList.add('active');
+  const labels={exec:'S. Mitchell (Executive)',pm:activePM+' (PM)',analyst:activeAnalyst+' (Analyst)'};
+  document.getElementById('currentUserLabel').textContent=labels[role];
+  if(role==='exec'){renderExecTable();updateExecDocKPI();}
+  if(role==='pm'){switchPM(activePM,document.querySelector('#pm-switcher .ftab.active'));}
+  if(role==='analyst'){buildAnalystSwitcher();renderAnalystItems();}
+}
+
+// ═══════════════════════════════════════════════════════
+//  EXECUTIVE
+// ═══════════════════════════════════════════════════════
+function updateExecDocKPI(){
+  const t=CLIENTS.filter(c=>c.status!=='complete').reduce((a,c)=>a+countOutstanding(c.id),0);
+  document.getElementById('exec-docs-kpi').textContent=t;
+}
+function getExecClients(){
+  return CLIENTS.filter(c=>{
+    const mOk=execMonthF==='all'||c.month===execMonthF;
+    const sOk=execFilter==='all'||(execFilter==='active'&&c.status!=='complete')||(execFilter==='blocked'&&c.status==='blocked')||(execFilter==='complete'&&c.status==='complete');
+    const qOk=!execSearchV||c.name.toLowerCase().includes(execSearchV.toLowerCase());
+    return mOk&&sOk&&qOk;
+  });
+}
+function renderExecTable(){
+  const tbody=document.getElementById('execTableBody');
+  tbody.innerHTML='';
+  getExecClients().forEach(c=>{
+    const prog=overallProgress(c);
+    const bad=countOutstanding(c.id);
+    const done=c.phaseProgress.reduce((a,b)=>a+(b===100?1:0),0);
+    const docBadge=bad>0?`<span style="font-size:10px;font-family:var(--ff-mono);color:var(--red);background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);padding:1px 7px;border-radius:3px">${bad} needed</span>`:`<span style="font-size:10px;font-family:var(--ff-mono);color:var(--green)">✓ All docs</span>`;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="cn">${c.name}</div><div class="ct">${c.type}</div></td>
+      <td><span class="st ${stClass(c.status)}">${c.statusLabel}</span></td>
+      <td style="font-size:11px;color:var(--text2)"><span style="font-family:var(--ff-mono);color:var(--brand-light)">P${c.currentPhaseIdx+1}</span> ${PHASES[c.currentPhaseIdx].name}</td>
+      <td style="font-size:11px;font-family:var(--ff-mono);color:var(--muted)">${done}/10 phases</td>
+      <td>${docBadge}</td>
+      <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${prog}%;background:${progColor(prog)}"></div></div><span class="prog-pct">${prog}%</span></div></td>
+      <td><span class="risk risk-${c.risk}">${riskLabel(c.risk)}</span></td>
+      <td style="font-size:11px;font-family:var(--ff-mono);${c.daysOpen>60?'color:var(--red)':c.daysOpen>30?'color:var(--amber)':'color:var(--muted)'}">${c.daysOpen}d</td>
+      <td style="font-size:12px;color:var(--text2)">${c.pm}</td>`;
+    tr.onclick=()=>openExecDrill(c);
+    tbody.appendChild(tr);
+  });
+}
+function execTabFilter(f,btn){execFilter=f;document.querySelectorAll('#execStatusTabs .ftab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderExecTable();}
+function execMonthFilter(m,btn){execMonthF=m;document.querySelectorAll('#execMonthTabs .ftab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderExecTable();}
+function execSearch(v){execSearchV=v;renderExecTable();}
+
+function openExecDrill(c){
+  activeDrillClient=c;
+  document.getElementById('exec-list').style.display='none';
+  document.getElementById('exec-drill').style.display='block';
+  document.getElementById('exec-drill-header').innerHTML=buildDetailHeader(c);
+  document.getElementById('exec-drill-prog-lbl').textContent=overallProgress(c)+'% complete';
+  // Phase list
+  const tl=document.getElementById('exec-drill-tl');
+  tl.innerHTML='';
+  PHASES.forEach((ph,i)=>{
+    const pProg=c.phaseProgress[i];
+    const isActive=i===c.currentPhaseIdx&&c.status!=='complete';
+    const isDone=pProg===100;
+    const isBlocked=isActive&&c.status==='blocked';
+    const dotCls=isDone?'done':isBlocked?'blocked':isActive?'active':'pending';
+    const dotIcon=isDone?'✓':isBlocked?'✕':isActive?'●':'○';
+    const stats=getDocStats(c.id,ph.id);
+    const bad=stats.missing+stats.expired;
+    const docBadge=PHASE_DOCS[ph.id]?`<span class="tl-doc-badge ${bad>0?'tdb-err':stats.review>0?'tdb-warn':'tdb-ok'}" onclick="toggleDocPanel('dp_${c.id}_${ph.id}')">${bad>0?'📄 '+bad+' needed':stats.review>0?'📄 '+stats.review+' review':'📄 Complete'}</span>`:'';
+    tl.innerHTML+=`<div class="tl-step">
+      <div class="tl-line"></div>
+      <div class="tl-dot ${dotCls}">${dotIcon}</div>
+      <div class="tl-info">
+        <div class="tl-name">${ph.short} — ${ph.name}</div>
+        <div class="tl-date">${ph.desc}</div>
+        <div class="tl-badge">${ph.tasks.length} tasks</div>
+        ${docBadge}
+        <div class="prog-wrap" style="margin-top:5px"><div class="prog-bar"><div class="prog-fill" style="width:${pProg}%;background:${progColor(pProg)}"></div></div><span class="prog-pct">${pProg}%</span></div>
+        ${PHASE_DOCS[ph.id]?buildDocPanel(c.id,ph.id,false,true):''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('exec-drill-nba').innerHTML=c.nba;
+  // Phase completion sidebar
+  const phEl=document.getElementById('exec-drill-phases');
+  phEl.innerHTML='';
+  PHASES.forEach((ph,i)=>{
+    const pp=c.phaseProgress[i];
+    phEl.innerHTML+=`<div class="phase-prog-row"><span class="phase-prog-name" style="font-size:11px">${ph.short}</span><div class="phase-prog-bar-w"><div class="phase-prog-bar" style="width:${pp}%;background:${progColor(pp)}"></div></div><span class="phase-prog-pct">${pp}%</span><span class="phase-prog-cnt">${ph.tasks.length}t</span></div>`;
+  });
+  renderNotes('exec-drill-notes',c.notes);
+}
+function execBack(){document.getElementById('exec-list').style.display='block';document.getElementById('exec-drill').style.display='none';}
+
+// ═══════════════════════════════════════════════════════
+//  PM
+// ═══════════════════════════════════════════════════════
+function switchPM(pm,btn){
+  activePM=pm;
+  document.querySelectorAll('#pm-switcher .ftab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('pm-page-title').innerHTML=`PM Dashboard — ${pm} <span class="page-sub">My active onboarding engagements</span>`;
+  document.getElementById('currentUserLabel').textContent=pm+' (PM)';
+  const p=PMS[pm];
+  const u=document.querySelector('nav .nav-user');
+  if(u&&p){u.textContent=p.initials;u.style.background=`linear-gradient(135deg,${p.color},#1e40af)`;}
+  updatePMKPIs();renderPMTable();buildPMAnalystWorkload();
+}
+function updatePMKPIs(){
+  const ids=PMS[activePM]?.cases||[];
+  const active=CLIENTS.filter(c=>ids.includes(c.id)&&c.status!=='complete');
+  document.getElementById('pm-kpi-active').textContent=active.length;
+  document.getElementById('pm-kpi-blocked').textContent=active.filter(c=>c.status==='blocked').length;
+  const overdue=active.reduce((a,c)=>{
+    const ph=PHASES[c.currentPhaseIdx];
+    return a+(ph?ph.tasks.filter(t=>!getTaskState(c.id,t.id)).length:0);
+  },0);
+  document.getElementById('pm-kpi-tasks').textContent=overdue;
+  document.getElementById('pm-kpi-done').textContent=CLIENTS.filter(c=>ids.includes(c.id)&&c.status==='complete').length;
+}
+function getPMClients(){
+  const ids=PMS[activePM]?.cases||[];
+  return CLIENTS.filter(c=>ids.includes(c.id)&&c.status!=='complete').filter(c=>{
+    const sOk=pmFilter==='all'||c.status===pmFilter||(pmFilter==='progress'&&c.status==='progress');
+    const qOk=!pmSearchV||c.name.toLowerCase().includes(pmSearchV.toLowerCase());
+    return sOk&&qOk;
+  });
+}
+function renderPMTable(){
+  const tbody=document.getElementById('pmTableBody');
+  tbody.innerHTML='';
+  getPMClients().forEach(c=>{
+    const ph=PHASES[c.currentPhaseIdx];
+    const prog=overallProgress(c);
+    const bad=countOutstanding(c.id);
+    const doneTasks=ph.tasks.filter(t=>getTaskState(c.id,t.id)).length;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="cn">${c.name}</div><div class="ct">${c.type}</div></td>
+      <td><span class="st ${stClass(c.status)}">${c.statusLabel}</span></td>
+      <td style="font-size:11px;font-family:var(--ff-mono);color:var(--brand-light)">P${c.currentPhaseIdx+1}: ${ph.short}</td>
+      <td style="font-size:11px;color:var(--text2)">${c.analysts[0]||'—'}</td>
+      <td style="font-size:11px;font-family:var(--ff-mono);color:var(--muted)">${doneTasks}/${ph.tasks.length}</td>
+      <td>${bad>0?`<span style="font-size:10px;font-family:var(--ff-mono);color:var(--red)">${bad} needed</span>`:`<span style="font-size:10px;color:var(--green)">✓</span>`}</td>
+      <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${prog}%;background:${progColor(prog)}"></div></div><span class="prog-pct">${prog}%</span></div></td>
+      <td><span class="risk risk-${c.risk}">${riskLabel(c.risk)}</span></td>
+      <td style="font-size:11px;font-family:var(--ff-mono);${c.daysOpen>60?'color:var(--red)':c.daysOpen>30?'color:var(--amber)':'color:var(--muted)'}">${c.daysOpen}d</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openPMDrill(event,${c.id})">Manage →</button></td>`;
+    tr.onclick=(e)=>{if(!e.target.classList.contains('btn'))openPMDrill(e,c.id);};
+    tbody.appendChild(tr);
+  });
+}
+function pmTabFilter(f,btn){pmFilter=f;document.querySelectorAll('#view-pm .ftabs .ftab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderPMTable();}
+function pmSearch(v){pmSearchV=v;renderPMTable();}
+function buildPMAnalystWorkload(){
+  const el=document.getElementById('pm-analyst-load');if(!el)return;el.innerHTML='';
+  ANALYSTS.forEach(a=>{const bar=Math.min(100,a.load/6*100);const col=a.load>4?'var(--red)':a.load>2?'var(--amber)':'var(--green)';el.innerHTML+=`<div class="wl-item"><div class="wl-av" style="background:${a.color}">${a.id}</div><div class="wl-name">${a.name} <span style="font-size:10px;color:var(--muted);font-family:var(--ff-mono)">· ${a.team}</span></div><div class="wl-bar-w"><div class="wl-bar" style="width:${bar}%;background:${col}"></div></div><div class="wl-cnt" style="color:${col}">${a.load}</div></div>`;});
+}
+function openPMDrill(e,id){
+  e?.stopPropagation?.();
+  const c=CLIENTS.find(x=>x.id===id);
+  activeDrillClient=c;
+  document.getElementById('pm-list').style.display='none';
+  document.getElementById('pm-drill').style.display='block';
+  document.getElementById('pm-drill-header').innerHTML=buildDetailHeader(c);
+  renderPMTimeline(c);
+  document.getElementById('pm-drill-nba').innerHTML=c.nba;
+  const bd=document.getElementById('pm-drill-blockers');
+  bd.innerHTML=c.blockers.length?c.blockers.map(b=>`<div class="blocker"><div class="b-dot"></div><div>${b}</div></div>`).join(''):'<div style="font-size:12px;color:var(--green)">✓ No open blockers</div>';
+  renderNotes('pm-drill-notes',c.notes);
+  buildPMAnalystWorkload();
+}
+function renderPMTimeline(c){
+  const tl=document.getElementById('pm-drill-tl');
+  tl.innerHTML='';
+  PHASES.forEach((ph,i)=>{
+    const pProg=c.phaseProgress[i];
+    const isActive=i===c.currentPhaseIdx&&c.status!=='complete';
+    const isDone=pProg===100;
+    const isBlocked=isActive&&c.status==='blocked';
+    const dotCls=isDone?'done':isBlocked?'blocked':isActive?'active':'pending';
+    const dotIcon=isDone?'✓':isBlocked?'✕':isActive?'●':'○';
+    const assignBtn=!isDone?`<button class="tl-assign ${c.analysts.length?'assigned':''}" onclick="openAssignModal(${c.id},${i})">+ Assign Owner</button>`:'';
+    const taskHtml=(isActive||isDone)?buildTaskList(c.id,ph.id,null,isActive):'';
+    const docHtml=PHASE_DOCS[ph.id]?buildDocPanel(c.id,ph.id,isActive,!isActive):'';
+    const stats=getDocStats(c.id,ph.id);
+    const bad=stats.missing+stats.expired;
+    const badge=PHASE_DOCS[ph.id]&&(isActive||isDone)?`<span class="tl-doc-badge ${bad>0?'tdb-err':stats.review>0?'tdb-warn':'tdb-ok'}">${bad>0?'📄 '+bad+' needed':stats.review>0?'📄 '+stats.review+' review':'📄 Docs complete'}</span>`:'';
+    tl.innerHTML+=`<div class="tl-step">
+      <div class="tl-line"></div>
+      <div class="tl-dot ${dotCls}">${dotIcon}</div>
+      <div class="tl-info" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="tl-name"><span style="font-family:var(--ff-mono);color:var(--brand-light);font-size:10px">P${i+1}</span> ${ph.name}</div>
+            <div class="tl-date">${ph.desc}</div>
+          </div>
+          ${assignBtn}
+        </div>
+        ${badge}
+        ${taskHtml}
+        ${docHtml}
+      </div>
+    </div>`;
+  });
+}
+function pmBack(){document.getElementById('pm-list').style.display='block';document.getElementById('pm-drill').style.display='none';}
+
+// ═══════════════════════════════════════════════════════
+//  ASSIGN MODAL
+// ═══════════════════════════════════════════════════════
+function openAssignModal(clientId,phaseIdx){
+  const c=CLIENTS.find(x=>x.id===clientId);
+  modalStage={clientId,phaseIdx};
+  document.getElementById('modalStageInfo').innerHTML=`<strong>Phase ${phaseIdx+1}:</strong> ${PHASES[phaseIdx].name} &nbsp;·&nbsp; <strong>Client:</strong> ${c.name}`;
+  document.getElementById('assignSelect').value='';
+  document.getElementById('assignNote').value='';
+  document.getElementById('assignModal').classList.add('open');
+}
+function closeModal(){document.getElementById('assignModal').classList.remove('open');}
+function confirmAssign(){
+  if(!modalStage) return;
+  const analyst=document.getElementById('assignSelect').value;
+  const note=document.getElementById('assignNote').value;
+  const priority=document.getElementById('assignPriority').value;
+  if(!analyst){alert('Please select an analyst.');return;}
+  const c=CLIENTS.find(x=>x.id===modalStage.clientId);
+  if(!c.analysts.includes(analyst.split(' ')[0])) c.analysts.push(analyst.split(' ')[0]);
+  const ts=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const p=PMS[activePM];
+  c.notes.unshift({author:activePM,role:'Onboarding PM',team:'Client Onboarding',avatar:p?.initials||activePM.substring(0,2).toUpperCase(),color:p?.color||'#2563eb',date:ts,text:`Phase ${modalStage.phaseIdx+1} (${PHASES[modalStage.phaseIdx].name}) assigned to <strong>${analyst}</strong>. Priority: ${priority}.${note?' Note: '+note:''}`,tags:['Assignment',priority+' Priority']});
+  closeModal();
+  if(activeDrillClient?.id===modalStage.clientId){renderPMTimeline(c);renderNotes('pm-drill-notes',c.notes);}
+  modalStage=null;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ANALYST
+// ═══════════════════════════════════════════════════════
+function buildAnalystSwitcher(){
+  const el=document.getElementById('analyst-switcher');el.innerHTML='';
+  ANALYSTS.forEach(a=>{
+    const btn=document.createElement('button');
+    btn.className='ftab'+(a.name===activeAnalyst?' active':'');
+    btn.textContent=a.name;
+    btn.onclick=()=>{activeAnalyst=a.name;document.querySelectorAll('#analyst-switcher .ftab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAnalystItems();updateAnalystLabel();};
+    el.appendChild(btn);
+  });
+}
+function updateAnalystLabel(){
+  document.getElementById('currentUserLabel').textContent=activeAnalyst+' (Analyst)';
+  document.getElementById('analyst-page-title').innerHTML=`Analyst Workbench — ${activeAnalyst} <span class="page-sub">My assigned cases · Tasks &amp; document actions</span>`;
+}
+function getAnalystClients(){
+  const ids=ANALYST_CASES[activeAnalyst]||[];
+  return CLIENTS.filter(c=>ids.includes(c.id)&&c.status!=='complete').filter(c=>!analystSearchV||c.name.toLowerCase().includes(analystSearchV.toLowerCase()));
+}
+function updateAnalystKPIs(clients){
+  let totalBad=0,totalDone=0,totalInProg=0;
+  clients.forEach(c=>{
+    Object.keys(PHASE_DOCS).forEach(pid=>{const st=getDocStats(c.id,pid);totalBad+=st.missing+st.expired;totalDone+=st.received;});
+    const ph=PHASES[c.currentPhaseIdx];
+    if(ph){totalInProg+=ph.tasks.filter(t=>!getTaskState(c.id,t.id)).length;}
+  });
+  document.getElementById('an-kpi-assigned').textContent=clients.length;
+  document.getElementById('an-kpi-docs').textContent=totalBad;
+  document.getElementById('an-kpi-pending').textContent=totalInProg;
+  document.getElementById('an-kpi-done').textContent=totalDone;
+}
+function renderAnalystItems(){
+  updateAnalystLabel();
+  const container=document.getElementById('analyst-work-items');container.innerHTML='';
+  const clients=getAnalystClients();updateAnalystKPIs(clients);
+  if(!clients.length){container.innerHTML=`<div class="empty">No active cases assigned to ${activeAnalyst}.</div>`;return;}
+  clients.forEach(c=>{
+    const urgency=c.status==='blocked'?'urgent':c.risk==='M'?'warn':'ok';
+    const ph=PHASES[c.currentPhaseIdx];
+    const bad=countOutstanding(c.id);
+    const div=document.createElement('div');
+    div.className='workitem '+urgency;
+    div.innerHTML=`<div class="wi-top"><div><div class="wi-client">${c.name}</div><div class="wi-stage">${c.type} · PM: ${c.pm} · Phase ${c.currentPhaseIdx+1}: ${ph.name}</div></div><span class="st ${stClass(c.status)}" style="flex-shrink:0">${c.statusLabel}</span></div>
+      <div class="wi-nba"><strong>Next:</strong> ${c.nba.replace(/<[^>]+>/g,'').substring(0,140)}…</div>
+      <div class="wi-footer">
+        <span class="tag">${c.daysOpen}d open</span>
+        <span class="tag" style="${bad>0?'color:var(--red)':'color:var(--green)'}">📄 ${bad>0?bad+' docs needed':'Docs ok'}</span>
+        <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openAnalystDrill(${c.id})">Open Case →</button>
+      </div>`;
+    div.onclick=(e)=>{if(!e.target.classList.contains('btn'))openAnalystDrill(c.id);};
+    container.appendChild(div);
+  });
+}
+function analystSearch(v){analystSearchV=v;renderAnalystItems();}
+
+function openAnalystDrill(id){
+  const c=CLIENTS.find(x=>x.id===id);activeDrillClient=c;
+  document.getElementById('analyst-list').style.display='none';
+  document.getElementById('analyst-drill').style.display='block';
+  document.getElementById('analyst-drill-header').innerHTML=buildDetailHeader(c);
+  // Timeline — tasks checkable, docs uploadable for active phase
+  const tl=document.getElementById('analyst-drill-tl');tl.innerHTML='';
+  PHASES.forEach((ph,i)=>{
+    const pProg=c.phaseProgress[i];
+    const isActive=i===c.currentPhaseIdx&&c.status!=='complete';
+    const isDone=pProg===100;
+    const isBlocked=isActive&&c.status==='blocked';
+    const dotCls=isDone?'done':isBlocked?'blocked':isActive?'active':'pending';
+    const dotIcon=isDone?'✓':isBlocked?'✕':isActive?'●':'○';
+    if(!isDone&&!isActive) return; // only show done + active phases
+    const taskHtml=buildTaskList(c.id,ph.id,null,isActive);
+    const docHtml=PHASE_DOCS[ph.id]?buildDocPanel(c.id,ph.id,isActive,!isActive):'';
+    tl.innerHTML+=`<div class="tl-step">
+      <div class="tl-line"></div>
+      <div class="tl-dot ${dotCls}">${dotIcon}</div>
+      <div class="tl-info">
+        <div class="tl-name"><span style="font-family:var(--ff-mono);color:var(--brand-light);font-size:10px">P${i+1}</span> ${ph.name} ${isActive?'<span style="font-size:10px;color:var(--amber);font-family:var(--ff-mono)">◀ CURRENT PHASE</span>':''}</div>
+        <div class="tl-date">${ph.desc}</div>
+        ${taskHtml}${docHtml}
+      </div>
+    </div>`;
+  });
+  document.getElementById('analyst-drill-nba').innerHTML=c.nba;
+  const bd=document.getElementById('analyst-drill-blockers');
+  bd.innerHTML=c.blockers.length?c.blockers.map(b=>`<div class="blocker"><div class="b-dot"></div><div>${b}</div></div>`).join(''):'<div style="font-size:12px;color:var(--green)">✓ No open blockers</div>';
+  // Exit criteria for current phase
+  const ec=document.getElementById('analyst-exit-criteria');
+  const ph=PHASES[c.currentPhaseIdx];
+  ec.innerHTML=ph.tasks.map(t=>`<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px"><span style="color:var(--brand-light)">→</span><div><div style="font-weight:500">${t.exit}</div><div style="font-size:10px;font-family:var(--ff-mono);color:var(--muted);margin-top:2px">${t.name}</div></div></div>`).join('');
+  renderNotes('analyst-drill-notes',c.notes);
+}
+function analystBack(){document.getElementById('analyst-list').style.display='block';document.getElementById('analyst-drill').style.display='none';}
+
+// ═══════════════════════════════════════════════════════
+//  SHARED DETAIL HEADER
+// ═══════════════════════════════════════════════════════
+function buildDetailHeader(c){
+  const prog=overallProgress(c);
+  const done=c.phaseProgress.reduce((a,b)=>a+(b===100?1:0),0);
+  return `<div class="detail-section accent-border">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+      <div>
+        <div style="font-family:var(--ff-display);font-size:21px;font-weight:700;letter-spacing:-0.3px">${c.name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">${c.type} · PM: ${c.pm} · Started: ${c.started} · ${c.daysOpen} days open</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+        <span class="st ${stClass(c.status)}">${c.statusLabel}</span>
+        <span class="risk risk-${c.risk}">${riskLabel(c.risk)}</span>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+      <div class="prog-wrap"><span style="font-size:11px;color:var(--muted);margin-right:4px">Overall</span><div class="prog-bar" style="width:120px"><div class="prog-fill" style="width:${prog}%;background:${progColor(prog)}"></div></div><span class="prog-pct">${prog}%</span></div>
+      <div style="font-size:11px;color:var(--muted)">Phases: <span style="color:var(--text2);font-family:var(--ff-mono)">${done}/10 complete</span></div>
+      <div style="font-size:11px;color:var(--muted)">Current: <span style="color:var(--brand-light)">P${c.currentPhaseIdx+1} — ${PHASES[c.currentPhaseIdx].name}</span></div>
+      <div style="font-size:11px;color:var(--muted)">Analysts: <span style="color:var(--text2)">${c.analysts.join(', ')||'—'}</span></div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  FILE VIEWER
+// ═══════════════════════════════════════════════════════
+function openFileView(clientId,phaseId,docId){
+  const state=getDocState(clientId,phaseId);
+  const ds=state[docId];
+  const def=(PHASE_DOCS[phaseId]||[]).find(d=>d.id===docId);
+  if(!ds?.u)return;
+  const u=ds.u;
+  document.getElementById('fileModalTitle').textContent=u.name;
+  document.getElementById('fileModalBody').innerHTML=`<div class="file-preview">
+    <div class="file-preview-header"><div class="file-preview-icon">${fileIcon(u.name)}</div>
+      <div><div class="file-preview-name">${u.name}</div><div class="file-preview-meta">Status: <span style="color:${ds.s==='received'?'var(--green)':ds.s==='expired'?'var(--amber)':'var(--brand-light)'}">${docStatusLabel(ds.s)}</span></div></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:12px">${def?.name||phaseId}</div>
+    <div class="file-info-grid">
+      <div class="file-info-item"><div class="file-info-label">Uploaded By</div><div class="file-info-val">${u.by}</div></div>
+      <div class="file-info-item"><div class="file-info-label">Team</div><div class="file-info-val">${u.team}</div></div>
+      <div class="file-info-item"><div class="file-info-label">Date</div><div class="file-info-val">${u.date}</div></div>
+      <div class="file-info-item"><div class="file-info-label">Size</div><div class="file-info-val">${u.size}</div></div>
+      <div class="file-info-item"><div class="file-info-label">Phase</div><div class="file-info-val">P${PHASES.findIndex(p=>p.id===phaseId)+1} — ${PHASES.find(p=>p.id===phaseId)?.name||phaseId}</div></div>
+      <div class="file-info-item"><div class="file-info-label">Client</div><div class="file-info-val">${CLIENTS.find(c=>c.id===clientId)?.name||''}</div></div>
+    </div>
+    ${ds.s==='expired'?`<div class="stage-gate sg-blocked" style="margin-top:12px">⚠️ Expired — upload a valid replacement to unblock this phase.</div>`:''}
+    ${ds.s==='review'?`<div class="stage-gate sg-partial" style="margin-top:12px">🔵 Under review — awaiting sign-off.</div>`:''}
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+    <button class="btn btn-ghost" onclick="closeFileModal()">Close</button>
+    <button class="btn btn-primary" onclick="simulateDownload('${u.name}')">⬇ Download</button>
+  </div>`;
+  document.getElementById('fileViewModal').classList.add('open');
+}
+function closeFileModal(){document.getElementById('fileViewModal').classList.remove('open');}
+function simulateDownload(fname){const btn=event.target;btn.textContent='Downloading…';btn.disabled=true;setTimeout(()=>{btn.textContent='✓ Downloaded';setTimeout(()=>{btn.textContent='⬇ Download';btn.disabled=false;},1500);},1200);}
+
+// ═══════════════════════════════════════════════════════
+//  UPLOAD MODAL
+// ═══════════════════════════════════════════════════════
+function openUploadModal(clientId,phaseId,docId){
+  const def=(PHASE_DOCS[phaseId]||[]).find(d=>d.id===docId);
+  const c=CLIENTS.find(x=>x.id===clientId);
+  const phName=PHASES.find(p=>p.id===phaseId)?.name||phaseId;
+  pendingUpload={clientId,phaseId,docId,file:null};
+  document.getElementById('uploadModalTitle').textContent=`Upload: ${def?.name||'Document'}`;
+  document.getElementById('uploadModalContext').innerHTML=`<strong>Client:</strong> ${c?.name} &nbsp;·&nbsp; <strong>Phase:</strong> ${phName} &nbsp;·&nbsp; <strong>Document:</strong> ${def?.name||docId}`;
+  document.getElementById('fileInput').value='';
+  document.getElementById('uploadProgress').style.display='none';
+  document.getElementById('uploadBarFill').style.width='0%';
+  document.getElementById('uploadBarFill').style.background='var(--brand-blue)';
+  document.getElementById('uploadStatus').textContent='Uploading…';
+  document.getElementById('confirmUploadBtn').disabled=true;
+  document.getElementById('confirmUploadBtn').style.opacity='.5';
+  document.getElementById('confirmUploadBtn').textContent='Upload & Submit';
+  document.getElementById('uploadZone').innerHTML=`<input type="file" id="fileInput" onchange="handleFileSelect(event)" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xlsx,.xls"><div class="upload-zone-icon">📂</div><div class="upload-zone-label">Click to browse or drag & drop</div><div class="upload-zone-sub">PDF, Word, Excel, JPEG, PNG · Max 25MB</div>`;
+  document.getElementById('uploadModal').classList.add('open');
+}
+function closeUploadModal(){document.getElementById('uploadModal').classList.remove('open');pendingUpload={clientId:null,phaseId:null,docId:null,file:null};}
+function handleDragOver(e){e.preventDefault();document.getElementById('uploadZone').classList.add('drag-over');}
+function handleDragLeave(){document.getElementById('uploadZone').classList.remove('drag-over');}
+function handleDrop(e){e.preventDefault();document.getElementById('uploadZone').classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f)processFile(f);}
+function handleFileSelect(e){if(e.target.files[0])processFile(e.target.files[0]);}
+function processFile(f){
+  pendingUpload.file=f;
+  document.getElementById('uploadZone').innerHTML=`<input type="file" id="fileInput" onchange="handleFileSelect(event)" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xlsx,.xls"><div style="font-size:22px;margin-bottom:7px">${fileIcon(f.name)}</div><div style="font-size:13px;font-weight:600;color:var(--text)">${f.name}</div><div style="font-size:11px;color:var(--muted);margin-top:3px">${(f.size/1024).toFixed(0)} KB · Click to change</div>`;
+  document.getElementById('confirmUploadBtn').disabled=false;document.getElementById('confirmUploadBtn').style.opacity='1';
+}
+function confirmUpload(){
+  if(!pendingUpload.file)return;
+  const btn=document.getElementById('confirmUploadBtn');btn.disabled=true;btn.textContent='Uploading…';
+  document.getElementById('uploadProgress').style.display='block';
+  let pct=0;const iv=setInterval(()=>{pct+=Math.random()*25;if(pct>=100){pct=100;clearInterval(iv);finaliseUpload();}document.getElementById('uploadBarFill').style.width=pct+'%';document.getElementById('uploadStatus').textContent=`Uploading… ${Math.round(pct)}%`;},150);
+}
+function finaliseUpload(){
+  const {clientId,phaseId,docId,file}=pendingUpload;
+  if(!clientId||!docId||!file)return;
+  const key=clientId+'_'+phaseId;
+  if(!DOC_STATE[key])DOC_STATE[key]={};
+  const ts=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const uploader=currentRole==='analyst'?activeAnalyst:activePM;
+  const team=currentRole==='analyst'?(ANALYSTS.find(a=>a.name===uploader)?.team||'Analyst'):'Onboarding PM';
+  DOC_STATE[key][docId]={s:'review',u:{name:file.name,by:uploader,team,date:ts,size:(file.size/1024).toFixed(0)+' KB'}};
+  const c=CLIENTS.find(x=>x.id===clientId);
+  if(c){
+    const def=(PHASE_DOCS[phaseId]||[]).find(d=>d.id===docId);
+    const phName=PHASES.find(p=>p.id===phaseId)?.name||phaseId;
+    const p=PMS[activePM];const a=ANALYSTS.find(x=>x.name===uploader);
+    c.notes.unshift({author:uploader,role:currentRole==='analyst'?(a?.role||'Analyst'):'Onboarding PM',team,avatar:currentRole==='analyst'?(a?.id||uploader.substring(0,2).toUpperCase()):(p?.initials||uploader.substring(0,2).toUpperCase()),color:currentRole==='analyst'?(a?.color||'#2563eb'):(p?.color||'#2563eb'),date:ts,text:`Document "<strong>${def?.name||docId}</strong>" uploaded for Phase: ${phName}. File: ${file.name} (${(file.size/1024).toFixed(0)} KB). Status: <strong>Under Review</strong>.`,tags:['Document Upload','Under Review',phName]});
+  }
+  document.getElementById('uploadStatus').textContent='✓ Upload complete — document under review';
+  document.getElementById('uploadBarFill').style.width='100%';document.getElementById('uploadBarFill').style.background='var(--green)';
+  setTimeout(()=>{
+    closeUploadModal();
+    if(activeDrillClient?.id===clientId){
+      if(currentRole==='analyst')openAnalystDrill(clientId);
+      else if(currentRole==='pm'){renderPMTimeline(CLIENTS.find(x=>x.id===clientId));renderNotes('pm-drill-notes',CLIENTS.find(x=>x.id===clientId).notes);}
+      else openExecDrill(CLIENTS.find(x=>x.id===clientId));
+    }
+    if(currentRole==='pm')updatePMKPIs();
+    if(currentRole==='exec')updateExecDocKPI();
+  },900);
+}
+
+// ═══════════════════════════════════════════════════════
+//  NOTES
+// ═══════════════════════════════════════════════════════
+function renderNotes(id,notes){
+  const el=document.getElementById(id);el.innerHTML='';
+  if(!notes?.length){el.innerHTML='<div style="font-size:12px;color:var(--muted)">No notes yet.</div>';return;}
+  notes.forEach(n=>{el.innerHTML+=`<div class="note"><div class="note-header"><div class="note-avatar" style="background:${n.color}">${n.avatar}</div><div class="note-meta"><div class="note-author">${n.author}</div><div class="note-who">${n.role} · ${n.team}</div></div><div class="note-time">${n.date}</div></div><div class="note-body">${n.text}</div><div class="note-tags">${(n.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`;});
+}
+function toggleAddNote(role){const a=document.getElementById(role+'-add-note-area');a.style.display=a.style.display==='none'?'block':'none';}
+function cancelNote(role){document.getElementById(role+'-add-note-area').style.display='none';document.getElementById(role+'-note-input').value='';}
+function submitNote(role){
+  const input=document.getElementById(role+'-note-input');const text=input.value.trim();
+  if(!text||!activeDrillClient)return;
+  const c=activeDrillClient;
+  const ts=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  let author,av,color,roleLabel,team;
+  if(role==='pm'){const p=PMS[activePM];author=activePM;av=p?.initials||activePM.substring(0,2).toUpperCase();color=p?.color||'#2563eb';roleLabel='Onboarding PM';team='Client Onboarding';}
+  else{const a=ANALYSTS.find(x=>x.name===activeAnalyst)||ANALYSTS[0];author=a.name;av=a.id;color=a.color;roleLabel=a.role;team=a.team;}
+  c.notes.unshift({author,role:roleLabel,team,avatar:av,color,date:ts,text,tags:['Manual Note']});
+  renderNotes(role+'-drill-notes',c.notes);cancelNote(role);
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+renderExecTable();updateExecDocKPI();buildAnalystSwitcher();switchPM('Shubhodeep',null);
+</script>
+</body>
+</html>
